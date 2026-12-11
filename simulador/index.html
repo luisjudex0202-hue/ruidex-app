@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RUIDEX · SIMULADOR (datos ficticios)</title>
+<meta name="claude:search" content="Simulador de una app de agenda y fichas de pacientes para una clínica estética, con datos ficticios. Permite probar citas, historia clínica, hoja de cuidados con signos de alarma, controles de seguimiento y registro de pagos. Interfaz sobria en tonos tierra con aviso amarillo de modo prueba.">
+<style>
+:root{
+  --bg:#f7f4f1; --card:#ffffff; --ink:#2b2622; --muted:#7a6f66; --line:#e6ddd5;
+  --brand:#8a5a44; --brand-2:#b8866b; --ok:#2f7d5b; --warn:#b7791f; --bad:#b23b3b; --info:#3a6ea5;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{margin:0 0 .5em;line-height:1.2}
+h2{font-size:1.25rem} h3{font-size:1.05rem}
+a{color:var(--brand)}
+.hidden{display:none!important}
+header.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+header.top .logo{font-weight:700;letter-spacing:.08em;color:var(--brand)}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--muted)}
+nav.tabs button.on{background:#f1e7e0;color:var(--brand);font-weight:600}
+header.top .who{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.grid .wide{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:.85rem;color:var(--muted)}
+label.f>input,label.f>select,label.f>textarea{color:var(--ink);font-size:.95rem}
+input[type=text],input[type=password],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],input[type=search],select,textarea{
+  border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;width:100%}
+textarea{min-height:64px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand-2);outline-offset:0}
+input[readonly],textarea[readonly],select:disabled{background:#faf8f6}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--brand-2)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:#774a36}
+.btn.bad{color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:.85rem}
+.btn:disabled{opacity:.5;cursor:default}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.78rem;border:1px solid currentColor}
+.st-programada{color:var(--info)} .st-confirmada{color:var(--ok)} .st-atendida{color:#555} .st-no_asistio{color:var(--bad)} .st-cancelada{color:#999}
+.st-borrador{color:var(--warn)} .st-cerrada{color:var(--ok)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.8rem;color:var(--muted);font-weight:600}
+tr.click{cursor:pointer} tr.click:hover{background:#fbf7f4}
+.banner{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:.9rem}
+.banner.warn{background:#fff6e5;border:1px solid #f0d49c}
+.banner.bad{background:#fdecec;border:1px solid #f1b9b9}
+.banner.info{background:#eef4fb;border:1px solid #c7d9ee}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px}
+.week button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 4px;cursor:pointer;text-align:center;font-size:.85rem}
+.week button.on{border-color:var(--brand);background:#f1e7e0}
+.week button .n{display:block;font-weight:700;font-size:1.05rem}
+.week button .c{display:block;font-size:.75rem;color:var(--muted)}
+.slot{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.slot:last-child{border-bottom:0}
+.slot .t{width:70px;font-weight:600}
+.slot .b{flex:1}
+.subtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:10px 0 12px;flex-wrap:wrap}
+.subtabs button{border:0;background:none;padding:8px 12px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent}
+.subtabs button.on{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.photos figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.photos img{width:100%;height:150px;object-fit:cover;display:block;cursor:zoom-in}
+.photos figcaption{padding:5px 7px;font-size:.78rem;color:var(--muted)}
+dialog{border:0;border-radius:12px;padding:0;max-width:760px;width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(40,30,25,.45)}
+dialog .dh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+dialog .db{padding:16px 18px;max-height:70vh;overflow:auto}
+dialog .df{padding:12px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#lock .card{max-width:440px;width:100%}
+.apl{border:1px dashed var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2b2622;color:#fff;padding:9px 16px;border-radius:8px;z-index:50;font-size:.9rem}
+.kv{display:grid;grid-template-columns:180px 1fr;gap:4px 12px;font-size:.92rem}
+.kv div:nth-child(odd){color:var(--muted)}
+.addendum{border-left:3px solid var(--brand-2);padding:4px 10px;margin:6px 0;background:#fbf7f4}
+#printArea{display:none}
+#demoBar{position:sticky;top:0;z-index:10;background:#fff3cd;border-bottom:2px solid #e0b84c;padding:6px 16px;font-size:.88rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header.top{top:38px}
+.hoja{font-family:Georgia,"Times New Roman",serif;color:#2b2622;max-width:180mm;margin:0 auto}
+.mb-logo{display:flex;align-items:center;gap:10pt}.mb-logo img{max-height:17mm;max-width:45mm;object-fit:contain}
+.mb-word{font:400 21pt/1 Georgia,"Times New Roman",serif;letter-spacing:.32em;color:#6e4532}
+.mb-tag{font:600 6.8pt/1 system-ui,Arial,sans-serif;letter-spacing:.34em;color:#a8876f;margin-top:5pt;text-transform:uppercase}
+.mb-cont{text-align:right;font:8pt/1.55 system-ui,Arial,sans-serif;color:#7a6f66}
+.mb-rule{height:0;border-top:1.4pt solid #8a5a44;margin-top:7pt}.mb-rule2{height:0;border-top:.5pt solid #c9ab93;margin-top:1.6pt}
+.mb-title{font:400 19pt/1.2 Georgia,"Times New Roman",serif;color:#6e4532;margin:2pt 0 3pt}
+.mb-intro{font:9.5pt/1.5 system-ui,Arial,sans-serif;color:#7a6f66;margin:0 0 9pt}
+.mb-ficha{display:grid;grid-template-columns:1fr 1fr;gap:5pt 16pt;background:#f7f0ea;border-radius:6pt;padding:8pt 12pt;font:9.5pt/1.35 system-ui,Arial,sans-serif;margin-bottom:6pt}
+.mb-ficha span{display:block;font-size:6.8pt;letter-spacing:.2em;text-transform:uppercase;color:#a8876f}
+.mb-foot{font:7.5pt/1.5 system-ui,Arial,sans-serif;color:#8a7d72;text-align:center}
+.mb-foot .mb-rule2{margin:0 0 4pt}
+.mb-mark{position:fixed;left:50%;top:50%;width:120mm;height:120mm;margin:-60mm 0 0 -60mm;opacity:.045;z-index:0}
+.mb-sec{break-inside:avoid-page}
+.hoja-top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #8a5a44;padding-bottom:8pt;margin-bottom:10pt}
+.hoja-marca{font:700 22pt/1 system-ui,Arial,sans-serif;letter-spacing:.12em;color:#8a5a44}
+.hoja-sub{font:10pt system-ui,Arial,sans-serif;color:#7a6f66;margin-top:3pt}
+.hoja-datos{text-align:right;font:10pt/1.4 system-ui,Arial,sans-serif}
+.hoja-h{font:600 12pt system-ui,Arial,sans-serif;color:#8a5a44;margin:12pt 0 6pt}
+.mbp .hoja-h{font:600 8.5pt system-ui,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8a5a44;border-left:2.5pt solid #c9ab93;padding-left:7pt;margin:15pt 0 7pt;break-after:avoid}
+.mbp .hoja-h3{break-after:avoid}
+.hoja-lista{padding-left:18pt;font-size:10.5pt;line-height:1.45}.hoja-lista li{margin-bottom:3pt}
+.hoja-alarma{border:1.5px solid #b23b3b;border-radius:8px;padding:4pt 12pt 8pt;margin-top:12pt;background:#fdf3f3;break-inside:avoid}
+.hoja-alarma .hoja-h{color:#b23b3b}.hoja-alarma ul{font-size:10.5pt;line-height:1.45;padding-left:16pt}
+.hoja-h3{font:600 11pt system-ui,Arial,sans-serif;margin:8pt 0 2pt}.hoja-nota{font-size:10pt;font-style:italic;color:#7a6f66;margin:0 0 3pt}
+.hoja-urg{font:600 10pt system-ui,Arial,sans-serif;color:#b23b3b}
+.hoja-ctrl{font:11pt system-ui,Arial,sans-serif;margin-top:12pt}
+.hoja-pie{display:flex;justify-content:space-between;align-items:flex-end;margin-top:30pt;font:10pt system-ui,Arial,sans-serif}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%;padding:0 10mm;font-size:11pt}
+  #printArea h1{font-size:15pt} #printArea h2{font-size:12.5pt;margin-top:12pt}
+  #printArea .kv{grid-template-columns:45mm 1fr}
+  #printArea table th,#printArea table td{padding:3pt 4pt}
+  html,body{background:#fff !important}
+  #printArea.mbp{padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea.mbp table.mb{width:100%;border-collapse:collapse}
+  #printArea.mbp table.mb>thead>tr>td,#printArea.mbp table.mb>tfoot>tr>td,#printArea.mbp table.mb>tbody>tr>td{padding:0 17mm;border:0}
+  .mb-hfix{position:fixed;top:0;left:0;right:0;padding:11mm 17mm 0;background:#fff;z-index:1}
+  .mb-ffix{position:fixed;bottom:0;left:0;right:0;padding:0 17mm 8mm;background:#fff;z-index:1}
+  .mb-hsp{height:41mm}.mb-fsp{height:22mm}
+  .mbp .hoja{max-width:none;position:relative;z-index:2}
+}
+@media (max-width:640px){ .kv{grid-template-columns:1fr} .slot .t{width:52px} main{padding:10px} }
+</style>
+</head>
+<body>
+
+<!-- ============ PANTALLA DE BLOQUEO / CONFIGURACIÓN ============ -->
+<div id="lock">
+  <div class="card" id="lockCard"></div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <span class="logo">RUIDEX</span>
+    <nav class="tabs" id="tabs">
+      <button data-v="agenda">Agenda</button>
+      <button data-v="pacientes">Pacientes</button>
+      <button data-v="seguimiento">Seguimiento</button>
+      <button data-v="caja">Caja</button>
+      <button data-v="ajustes">Ajustes</button>
+    </nav>
+    <div class="who"><span id="whoName"></span><button class="btn sm" id="btnLock" title="Bloquear">Bloquear</button></div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<dialog id="dlg2"><div class="dh"><h3 id="dlg2Title"></h3><button class="btn sm" data-close>Cerrar</button></div><div class="db" id="dlg2Body"></div></dialog>
+<dialog id="dlg"><div class="dh"><h3 id="dlgTitle"></h3><button class="btn sm" data-close>Cerrar</button></div><div class="db" id="dlgBody"></div><div class="df" id="dlgFoot"></div></dialog>
+<dialog id="imgDlg" style="max-width:95vw"><div class="db" style="max-height:90vh;text-align:center"><img id="imgBig" style="max-width:100%;max-height:82vh"><div class="df"><button class="btn" data-close>Cerrar</button></div></div></dialog>
+<div id="printArea"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   RUIDEX · Agenda y pacientes (MVP local)
+   - Todo se guarda cifrado (AES-GCM 256) en el navegador de ESTE equipo (IndexedDB).
+   - Nada sale a internet. El respaldo es un archivo cifrado que descarga el usuario.
+   - Cada usuario tiene su contraseña; la clave de datos se envuelve con la de cada uno.
+   ===================================================================== */
+
+const APP_VERSION = "0.5.0-demo";
+const DB_NAME = "ruidex_demo";
+const PBKDF2_ITER = 310000;
+
+/* ---------- utilidades ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => crypto.randomUUID();
+const nowISO = () => new Date().toISOString();
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => ymd(new Date());
+const parseYMD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parseYMD(s); d.setDate(d.getDate()+n); return ymd(d); };
+const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"];
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fmtDate = s => { if(!s) return ""; const d = parseYMD(s.slice(0,10)); return `${DIAS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtDT = iso => { if(!iso) return ""; const d = new Date(iso); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const money = n => "$" + Math.round(Number(n)||0).toLocaleString("es-CO");
+const age = born => { if(!born) return ""; const b = parseYMD(born), n = new Date(); let a = n.getFullYear()-b.getFullYear(); if (n < new Date(n.getFullYear(), b.getMonth(), b.getDate())) a--; return a; };
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64ToBuf = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+function bufToB64Big(buf){ const u = new Uint8Array(buf); let s = ""; for (let i=0;i<u.length;i+=0x8000) s += String.fromCharCode.apply(null, u.subarray(i,i+0x8000)); return btoa(s); }
+function toast(msg){ const t = document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
+function phoneForWA(tel){ let d = String(tel||"").replace(/\D/g,""); if(!d) return ""; if (d.length === 10 && d.startsWith("3")) d = "57"+d; return d; }
+function waLink(tel, text){ const p = phoneForWA(tel); return p ? `https://wa.me/${p}?text=${encodeURIComponent(text)}` : ""; }
+
+/* ---------- IndexedDB ---------- */
+let idb;
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, 1);
+    r.onupgradeneeded = () => { const db = r.result; db.createObjectStore("meta"); db.createObjectStore("recs", {keyPath:"k"}); };
+    r.onsuccess = () => { idb = r.result; res(idb); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn){
+  return new Promise((res, rej) => {
+    const t = idb.transaction(store, mode); const s = t.objectStore(store); let out;
+    Promise.resolve(fn(s)).then(v => out = v);
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const reqP = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const metaGet = k => tx("meta","readonly", s => reqP(s.get(k)));
+const metaPut = (k,v) => tx("meta","readwrite", s => { s.put(v,k); });
+const recsAll = () => tx("recs","readonly", s => reqP(s.getAll()));
+const recPut = rec => tx("recs","readwrite", s => { s.put(rec); });
+const recGet = k => tx("recs","readonly", s => reqP(s.get(k)));
+const recDel = k => tx("recs","readwrite", s => { s.delete(k); });
+
+/* ---------- Cifrado ---------- */
+async function deriveKEK(password, saltB64){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt:b64ToBuf(saltB64), iterations:PBKDF2_ITER, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function wrapDEK(rawDEK, password){
+  const salt = b64(crypto.getRandomValues(new Uint8Array(16)));
+  const kek = await deriveKEK(password, salt);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, kek, rawDEK);
+  return {salt, iv:b64(iv), wrapped:b64(ct)};
+}
+async function unwrapDEK(u, password){
+  const kek = await deriveKEK(password, u.salt);
+  const raw = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBuf(u.iv)}, kek, b64ToBuf(u.wrapped));
+  return raw;
+}
+let DEK = null, RAW_DEK = null;
+async function setDEK(raw){ RAW_DEK = raw; DEK = await crypto.subtle.importKey("raw", raw, {name:"AES-GCM"}, false, ["encrypt","decrypt"]); }
+async function encObj(obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, DEK, new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv:b64(iv), ct:bufToB64Big(ct)};
+}
+async function decObj(rec){
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBuf(rec.iv)}, DEK, b64ToBuf(rec.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function sha256(str){ const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,"0")).join(""); }
+
+/* ---------- Estado en memoria ---------- */
+const KINDS = ["pac","cita","aten","ctrl","pago","aud","cfg","env"];
+let S = null;       // {pac:{}, cita:{}, aten:{}, ctrl:{}, pago:{}, aud:{}, cfg:{}}
+let META = null;    // config no cifrada: usuarios (con su clave envuelta), nombre
+let USER = null;    // usuario en sesión
+const isMed = () => USER?.role === "medico";
+
+const CUIDADOS_TOXINA = `1. No manipular la zona tratada: evitar masajes, frotar, presionar o realizar fricciones sobre los puntos de aplicación durante las primeras 24 horas.
+2. No acostarse inmediatamente: permanecer en posición vertical durante las primeras 4 horas posteriores al procedimiento. Evitar acostarse o inclinar la cabeza prolongadamente durante ese periodo.
+3. Evitar ejercicio físico intenso: suspender gimnasio, correr, entrenamiento de alta intensidad y actividades extenuantes durante las primeras 24 horas.
+4. Evitar calor excesivo: no utilizar sauna, turco, jacuzzi ni exponerse a fuentes de calor intenso durante las primeras 24 horas.
+5. Evitar procedimientos faciales: no realizarse masajes faciales, limpiezas profundas, tratamientos con aparatología, radiofrecuencia o procedimientos que impliquen presión sobre la zona durante las primeras 24-48 horas.
+6. No consumir alcohol: preferiblemente evitar bebidas alcohólicas durante las primeras 24 horas, especialmente si presenta hematomas o inflamación.
+7. Evitar maquillaje inmediatamente después: esperar aproximadamente 4-6 horas antes de aplicar maquillaje, siempre que los puntos de punción estén cerrados y la piel se encuentre en buenas condiciones.
+8. Mantener una adecuada higiene facial: lavar el rostro suavemente, sin frotar ni ejercer presión sobre las áreas tratadas.
+9. No automedicarse: evitar tomar medicamentos o suplementos por cuenta propia para tratar inflamación o hematomas. Consultar al médico antes de utilizar medicamentos.
+10. No realizar otros procedimientos estéticos inmediatamente: informar al médico antes de realizarse rellenos con ácido hialurónico, láser, peelings u otros tratamientos faciales.
+11. Tener paciencia con los resultados: el efecto no es inmediato. Generalmente comienza a observarse entre los días 3 y 5, con un resultado más evidente entre los días 10 y 14.
+12. Asistir al control médico a los 15 días para evaluar simetría, respuesta muscular y resultado final.
+13. Evitar manipular los hematomas: si aparecen pequeños moretones, no masajearlos ni intentar drenarlos.
+14. Utilizar protección solar: mantener el uso de protector solar y evitar la exposición solar intensa si hay inflamación o hematomas.`;
+const RIESGOS_TOXINA = `## Eventos adversos leves y frecuentes
+> Generalmente son transitorios y se resuelven espontáneamente.
+Eritema: enrojecimiento localizado en los puntos de aplicación.
+Edema: inflamación leve alrededor de los sitios de punción.
+Dolor local: molestia o sensibilidad en las zonas infiltradas.
+Equimosis: aparición de pequeños hematomas por lesión de vasos sanguíneos superficiales.
+Hematomas: acumulación localizada de sangre en el tejido subcutáneo.
+Cefalea: dolor de cabeza posterior al procedimiento, generalmente transitorio.
+Sensibilidad local: molestia al tocar o movilizar la zona tratada.
+Sensación de tensión facial: percepción de rigidez o pesadez muscular.
+Asimetría transitoria: diferencias en la respuesta muscular entre ambos lados del rostro.
+## Complicaciones funcionales y estéticas
+> Estas pueden relacionarse con la dosis, el plano de aplicación, la distribución de la toxina, la anatomía individual y la técnica utilizada.
+Ptosis palpebral: caída del párpado superior por afectación del músculo elevador del párpado.
+Ptosis de ceja: descenso de la ceja por alteración del equilibrio entre músculos elevadores y depresores.
+Asimetría de cejas: elevación desigual o diferencias en la posición de ambas cejas.
+Efecto Spock o Mephisto: elevación excesiva de la porción lateral de la ceja, generando una apariencia arqueada.
+Sonrisa asimétrica: alteración de la movilidad de los músculos periorales.
+Diplopía: visión doble por afectación de músculos extraoculares.
+Estrabismo: alteración de la alineación ocular.
+## Complicaciones graves: propagación del efecto de la toxina
+> Aunque son poco frecuentes con las dosis estéticas habituales, es importante conocerlas.
+Debilidad muscular generalizada: pérdida de fuerza que puede extenderse más allá de los músculos tratados.
+Disfagia severa: dificultad importante para tragar.
+Disfonía: alteración de la voz.
+Disartria: dificultad para hablar o articular palabras.
+Dificultad respiratoria: compromiso de los músculos involucrados en la respiración.
+Botulismo iatrogénico: síndrome asociado a la propagación sistémica del efecto de la toxina.`;
+const CONFIRMA_TXT = "Por favor responde este correo con la palabra RECIBIDO para confirmar que recibiste y leíste esta información.";
+const ALARMA_GENERAL = `Dolor intenso o progresivo.
+Inflamación importante o reacción alérgica.
+Alteraciones visuales, visión doble o caída del párpado.
+Dificultad para hablar, tragar o respirar.
+Debilidad muscular generalizada.`;
+const ALARMA_RELLENO = `Piel pálida, morada o con manchas en forma de red en la zona tratada.
+Dolor en el ojo o cualquier cambio en la visión.
+Fiebre, enrojecimiento caliente o salida de pus.`;
+const URGENCIAS_TXT = "Si tienes dificultad para respirar o tragar, o hinchazón de la cara, los labios o la lengua, ve de inmediato a urgencias.";
+const DEFAULT_PROCS = [
+  {id:"valoracion", nombre:"Valoración / consulta", control:0, precio:0},
+  {id:"toxina", nombre:"Toxina botulínica", control:15, precio:0, cuidados:CUIDADOS_TOXINA, alarma:"", riesgos:RIESGOS_TOXINA},
+  {id:"ah", nombre:"Ácido hialurónico (relleno)", control:15, precio:0, cuidados:"", alarma:ALARMA_RELLENO},
+  {id:"bioest", nombre:"Bioestimulador", control:30, precio:0, cuidados:"", alarma:ALARMA_RELLENO},
+  {id:"piel", nombre:"Procedimiento de piel", control:15, precio:0},
+  {id:"control", nombre:"Control", control:0, precio:0},
+];
+const cfg = () => S.cfg.main || {};
+
+async function save(kind, obj){
+  obj.id = obj.id || uid();
+  obj.upd = nowISO(); obj.updBy = USER?.id;
+  if (!obj.cre){ obj.cre = obj.upd; obj.creBy = USER?.id; }
+  S[kind][obj.id] = obj;
+  const enc = await encObj(obj);
+  await recPut({k:`${kind}:${obj.id}`, ...enc});
+  return obj;
+}
+async function audit(accion, detalle, pacId){
+  const a = {id: Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7), ts:nowISO(), user:USER?.nombre, userId:USER?.id, accion, detalle, pacId};
+  S.aud[a.id] = a;
+  const enc = await encObj(a); await recPut({k:`aud:${a.id}`, ...enc});
+}
+async function loadAll(){
+  S = Object.fromEntries(KINDS.map(k => [k,{}]));
+  const all = await recsAll();
+  for (const r of all){
+    const [kind] = r.k.split(":");
+    if (kind === "foto") continue;
+    try { const o = await decObj(r); if (S[kind]) S[kind][o.id] = o; } catch(e){ console.error("No se pudo leer", r.k, e); }
+  }
+  if (S.cfg.main){ await migrateCfg(S.cfg.main); await migrateCfg3(S.cfg.main); }
+  if (!S.cfg.main){ await save("cfg", {id:"main", cfgVer:3, alarmaGeneral:ALARMA_GENERAL, urgencias:URGENCIAS_TXT, clinicaNombre:"RUIDEX", clinicaTel:"", clinicaEmail:"", procs:DEFAULT_PROCS, autolock:10, waConfirm:"Hola {nombre}, te escribimos de RUIDEX para confirmar tu cita el {fecha} a las {hora}. ¿Nos confirmas tu asistencia?", waControl:"Hola {nombre}, te escribimos de RUIDEX. Ya es momento de tu control de {motivo}. ¿Qué día te queda bien para agendarlo?"}); }
+}
+
+async function migrateCfg(c){
+  if ((c.cfgVer||1) >= 2) return;
+  c.alarmaGeneral = c.alarmaGeneral ?? ALARMA_GENERAL; c.urgencias = c.urgencias ?? URGENCIAS_TXT;
+  c.clinicaNombre = c.clinicaNombre ?? "RUIDEX"; c.clinicaTel = c.clinicaTel ?? ""; c.clinicaEmail = c.clinicaEmail ?? "";
+  for (const p of c.procs||[]){ const d = DEFAULT_PROCS.find(x => x.id === p.id); if (p.cuidados === undefined) p.cuidados = d?.cuidados || ""; if (p.alarma === undefined) p.alarma = d?.alarma || ""; }
+  c.cfgVer = 2; await save("cfg", c);
+}
+async function migrateCfg3(c){
+  if ((c.cfgVer||1) >= 3) return;
+  for (const p of c.procs||[]){ if (p.riesgos === undefined) p.riesgos = DEFAULT_PROCS.find(x => x.id === p.id)?.riesgos || ""; }
+  c.cfgVer = 3; await save("cfg", c);
+}
+
+/* ---------- Festivos de Colombia (Ley 51 de 1983 y fiestas religiosas) ---------- */
+const _fest = {};
+function easter(y){ const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return new Date(y,mo-1,da); }
+function festivos(y){
+  if (_fest[y]) return _fest[y];
+  const out = new Set(); const add = d => out.add(ymd(d));
+  const nextMon = d => { const x = new Date(d); while (x.getDay() !== 1) x.setDate(x.getDate()+1); return x; };
+  [[0,1],[4,1],[6,20],[7,7],[11,8],[11,25]].forEach(([m,d]) => add(new Date(y,m,d)));
+  [[0,6],[2,19],[5,29],[7,15],[9,12],[10,1],[10,11]].forEach(([m,d]) => add(nextMon(new Date(y,m,d))));
+  const e = easter(y); const off = n => { const x = new Date(e); x.setDate(x.getDate()+n); return x; };
+  add(off(-3)); add(off(-2)); add(nextMon(off(39))); add(nextMon(off(60))); add(nextMon(off(68)));
+  return _fest[y] = out;
+}
+const esFestivo = s => festivos(Number(s.slice(0,4))).has(s);
+function diaHabil(s){ let d = s, n = 0; while (n++ < 10 && (parseYMD(d).getDay() === 0 || esFestivo(d))) d = addDays(d, 1); return d; }
+const ctrlDesde = (base, dias) => diaHabil(addDays(base, dias));
+
+/* ---------- Fotos (cifradas aparte, se cargan bajo demanda) ---------- */
+async function compressImage(file, max=1600, q=0.85){
+  const url = URL.createObjectURL(file);
+  try{
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    const s = Math.min(1, max/Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  } finally { URL.revokeObjectURL(url); }
+}
+async function savePhoto(pacId, dataURL, meta){
+  const id = uid();
+  const obj = {id, pacId, dataURL, ...meta, cre:nowISO(), creBy:USER.id};
+  const enc = await encObj(obj); await recPut({k:`foto:${id}`, ...enc});
+  const p = S.pac[pacId]; p.fotos = p.fotos || []; p.fotos.push({id, fecha:meta.fecha, desc:meta.desc, momento:meta.momento, atenId:meta.atenId||""});
+  await save("pac", p);
+  return id;
+}
+async function loadPhoto(id){ const r = await recGet(`foto:${id}`); return r ? decObj(r) : null; }
+
+/* ---------- Bloqueo por inactividad ---------- */
+let idleTimer;
+function bumpIdle(){ clearTimeout(idleTimer); const m = Number(cfg().autolock)||10; idleTimer = setTimeout(()=>lockApp("Bloqueada por inactividad."), m*60000); }
+["click","keydown","touchstart"].forEach(ev => document.addEventListener(ev, () => { if (USER) bumpIdle(); }, {passive:true}));
+function lockApp(msg){
+  USER = null; DEK = null; RAW_DEK = null; S = null; clearTimeout(idleTimer);
+  $("#dlg").open && $("#dlg").close();
+  $("#app").classList.add("hidden"); $("#lock").classList.remove("hidden"); $("#view").innerHTML = ""; $("#printArea").innerHTML="";
+  renderLogin(msg);
+}
+
+/* =====================================================================
+   PANTALLAS DE INICIO
+   ===================================================================== */
+async function boot(){
+  if (!window.isSecureContext || !crypto.subtle){ $("#lockCard").innerHTML = `<h2>No disponible</h2><p>Este navegador no permite el cifrado. Abre el archivo con Google Chrome o Microsoft Edge actualizados.</p>`; return; }
+  await openDB();
+  META = await metaGet("config");
+  if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  demoBar();
+  if (META && META.demoVer !== DEMO_VER){ await tx("recs","readwrite", st => { st.clear(); }); await tx("meta","readwrite", st => { st.clear(); }); META = null; }
+  if (!META){ $("#lockCard").innerHTML = "<p>Preparando datos de ejemplo…</p>"; await seedDemo(); }
+  renderLogin("Simulador con datos ficticios.");
+}
+function renderSetup(){
+  $("#lockCard").innerHTML = `
+    <h2>Configurar RUIDEX</h2>
+    <p class="small muted">Primera vez en este equipo. Los datos quedan cifrados en este navegador y no salen a internet. Si olvidas todas las contraseñas, los datos no se pueden recuperar.</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      <label class="f">Nombre del primer usuario<input type="text" id="sName" placeholder="Ej.: Dra. Adriana Ruiz"></label>
+      <label class="f">Rol<select id="sRole"><option value="medico">Médico (ve y registra historia clínica)</option><option value="admin">Administrativo (agenda, datos de contacto, caja)</option></select></label>
+      <label class="f">Registro profesional (RETHUS), si es médico<input type="text" id="sReg"></label>
+      <label class="f">Contraseña (mínimo 10 caracteres)<input type="password" id="sPw" autocomplete="new-password"></label>
+      <label class="f">Repetir contraseña<input type="password" id="sPw2" autocomplete="new-password"></label>
+    </div>
+    <p id="sErr" class="small" style="color:var(--bad)"></p>
+    <div class="row" style="justify-content:space-between"><button class="btn" id="sImport">Restaurar respaldo</button><button class="btn pri" id="sGo">Crear</button></div>`;
+  $("#sGo").onclick = async () => {
+    const nombre = $("#sName").value.trim(), pw = $("#sPw").value, role = $("#sRole").value;
+    if (!nombre) return $("#sErr").textContent = "Escribe el nombre.";
+    if (pw.length < 10) return $("#sErr").textContent = "La contraseña debe tener al menos 10 caracteres.";
+    if (pw !== $("#sPw2").value) return $("#sErr").textContent = "Las contraseñas no coinciden.";
+    $("#sGo").disabled = true; $("#sGo").textContent = "Creando…";
+    const raw = crypto.getRandomValues(new Uint8Array(32)).buffer;
+    const u = {id:uid(), nombre, role, registro:$("#sReg").value.trim(), activo:true, ...(await wrapDEK(raw, pw))};
+    META = {version:APP_VERSION, created:nowISO(), users:[u], lastBackup:null};
+    await metaPut("config", META);
+    await setDEK(raw); USER = u; await loadAll(); await audit("crear_base", "Se creó la base de datos y el primer usuario");
+    startApp();
+  };
+  $("#sImport").onclick = () => importBackup(true);
+}
+function renderLogin(msg){
+  const users = META.users.filter(u => u.activo !== false);
+  $("#lockCard").innerHTML = `
+    <h2>RUIDEX</h2>
+    ${msg ? `<div class="banner info">${esc(msg)}</div>` : ""}
+    ${META.demo ? `<div class="banner warn small">Claves del simulador: Dra. Adriana Ruiz (demo) → <b>demo-adriana</b> · Luis (demo) → <b>demo-luis</b></div>` : ""}
+    <div class="grid" style="grid-template-columns:1fr">
+      <label class="f">Usuario<select id="lUser">${users.map(u => `<option value="${u.id}">${esc(u.nombre)}</option>`).join("")}</select></label>
+      <label class="f">Contraseña<input type="password" id="lPw" autocomplete="current-password"></label>
+    </div>
+    <p id="lErr" class="small" style="color:var(--bad)"></p>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" id="lGo">Entrar</button></div>
+    <p class="small muted" style="margin-top:14px">Versión ${APP_VERSION}. Datos cifrados en este equipo.</p>`;
+  const go = async () => {
+    const u = META.users.find(x => x.id === $("#lUser").value);
+    $("#lGo").disabled = true; $("#lGo").textContent = "Abriendo…";
+    try { const raw = await unwrapDEK(u, $("#lPw").value); await setDEK(raw); USER = u; await loadAll(); await audit("ingreso", "Inicio de sesión"); startApp(); }
+    catch(e){ console.error(e); $("#lErr").textContent = "Contraseña incorrecta."; $("#lGo").disabled = false; $("#lGo").textContent = "Entrar"; }
+  };
+  $("#lGo").onclick = go; $("#lPw").onkeydown = e => { if (e.key === "Enter") go(); }; $("#lPw").focus();
+}
+function startApp(){
+  $("#lock").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#whoName").textContent = `${USER.nombre} · ${USER.role === "medico" ? "Médico" : "Administrativo"}`;
+  bumpIdle(); go("agenda");
+}
+$("#btnLock").onclick = () => lockApp("Sesión cerrada.");
+$("#tabs").onclick = e => { const b = e.target.closest("button"); if (b) go(b.dataset.v); };
+
+/* ---------- navegación ---------- */
+let VIEW = {name:"agenda", day:today(), pacId:null, sub:"datos"};
+function go(name, extra={}){
+  Object.assign(VIEW, {name}, extra);
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === (name === "paciente" ? "pacientes" : name)));
+  const v = $("#view"); v.onclick = null; v.innerHTML = backupBanner();
+  ({agenda:viewAgenda, pacientes:viewPacientes, paciente:viewPaciente, seguimiento:viewSeguimiento, caja:viewCaja, ajustes:viewAjustes})[name](v);
+  window.scrollTo(0,0);
+}
+function backupBanner(){
+  if (META?.demo) return "";
+  const lb = META.lastBackup ? new Date(META.lastBackup) : null;
+  const days = lb ? Math.floor((Date.now()-lb)/86400000) : null;
+  const hasData = Object.keys(S.pac).length > 0;
+  if (!hasData) return "";
+  if (days === null || days >= 7) return `<div class="banner warn">${days === null ? "Aún no hay ningún respaldo." : `El último respaldo fue hace ${days} días.`} Si este equipo se daña o se borra el navegador, se pierden los datos. <a href="#" onclick="exportBackup();return false">Descargar respaldo ahora</a>.</div>`;
+  return "";
+}
+
+/* ---------- modal ---------- */
+function modal(title, bodyHTML, buttons){
+  const d = $("#dlg"); $("#dlgTitle").textContent = title; $("#dlgBody").innerHTML = bodyHTML;
+  const f = $("#dlgFoot"); f.innerHTML = "";
+  (buttons||[]).forEach(b => { const el = document.createElement("button"); el.className = "btn " + (b.cls||""); el.textContent = b.label; el.onclick = async () => { const r = await b.onClick?.(); if (r !== false) d.close(); }; f.appendChild(el); });
+  if (!d.open) d.showModal();
+  return d;
+}
+document.addEventListener("click", e => { const c = e.target.closest("[data-close]"); if (c) c.closest("dialog").close(); });
+document.addEventListener("click", async e => { const r = e.target.closest("[data-recibido]"); if (!r) return; await marcarRecibido(r.dataset.recibido); const env = S.env[r.dataset.recibido]; if ($("#envBox") && S.aten[env.atenId]) $("#envBox").innerHTML = envioHTML(S.aten[env.atenId]); else if (VIEW.name === "seguimiento") go("seguimiento"); });
+function confirmBox(title, text, okLabel="Confirmar"){ return new Promise(res => { modal(title, `<p>${text}</p>`, [{label:"Cancelar", onClick:()=>res(false)}, {label:okLabel, cls:"pri", onClick:()=>res(true)}]); $("#dlg").addEventListener("close", ()=>res(false), {once:true}); }); }
+
+/* ---------- helpers de datos ---------- */
+const pacName = p => p ? `${p.nombres||""} ${p.apellidos||""}`.trim() : "(sin paciente)";
+const pacList = () => Object.values(S.pac).filter(p => !p.archivado).sort((a,b) => pacName(a).localeCompare(pacName(b), "es"));
+const procById = id => (cfg().procs||[]).find(p => p.id === id);
+const procName = id => procById(id)?.nombre || id || "";
+const citasDe = day => Object.values(S.cita).filter(c => c.fecha === day).sort((a,b) => (a.hora||"").localeCompare(b.hora||""));
+const ESTADOS = {programada:"Programada", confirmada:"Confirmada", atendida:"Atendida", no_asistio:"No asistió", cancelada:"Cancelada"};
+function fillTpl(t, vars){ return String(t||"").replace(/\{(\w+)\}/g, (_,k) => vars[k] ?? ""); }
+
+/* =====================================================================
+   AGENDA
+   ===================================================================== */
+function viewAgenda(v){
+  const day = VIEW.day; const d0 = parseYMD(day); const monday = addDays(day, -((d0.getDay()+6)%7));
+  const week = [...Array(7)].map((_,i) => addDays(monday, i));
+  const citas = citasDe(day);
+  const pend = Object.values(S.ctrl).filter(c => !c.hecho && c.fecha <= today()).length;
+  v.insertAdjacentHTML("beforeend", `
+    ${pend ? `<div class="banner info">Hay ${pend} control(es) de seguimiento vencidos o para hoy. <a href="#" onclick="go('seguimiento');return false">Ver seguimiento</a></div>` : ""}
+    <div class="row spread" style="margin-bottom:10px">
+      <div class="row"><button class="btn" id="aPrev">◀ Semana</button><button class="btn" id="aToday">Hoy</button><button class="btn" id="aNext">Semana ▶</button>
+      <input type="date" id="aDate" value="${day}" style="width:auto"></div>
+      <button class="btn pri" id="aNew">+ Nueva cita</button>
+    </div>
+    <div class="week">${week.map(w => { const d = parseYMD(w); const n = citasDe(w).filter(c => c.estado !== "cancelada").length; return `<button data-d="${w}" class="${w===day?"on":""}"><span>${DIAS[d.getDay()]}</span><span class="n">${d.getDate()}</span><span class="c">${n ? n+" cita"+(n>1?"s":"") : "—"}</span></button>`; }).join("")}</div>
+    <div class="card"><h3>${fmtDate(day)}${day===today()?" · hoy":""}</h3>
+      ${citas.length ? citas.map(c => { const p = S.pac[c.pacId]; return `
+        <div class="slot"><div class="t">${esc(c.hora)}<div class="small muted">${c.dur||30} min</div></div>
+          <div class="b"><div class="row spread"><strong><a href="#" data-pac="${c.pacId}">${esc(pacName(p))}</a></strong><span class="pill st-${c.estado}">${ESTADOS[c.estado]}</span></div>
+            <div class="small">${esc(procName(c.proc))}${c.nota ? " · " + esc(c.nota) : ""}</div>
+            <div class="row" style="margin-top:6px">
+              <button class="btn sm" data-edit="${c.id}">Editar</button>
+              ${p?.tel ? `<a class="btn sm" target="_blank" rel="noopener" href="${waLink(p.tel, fillTpl(cfg().waConfirm, {nombre:(p.nombres||"").split(" ")[0], fecha:fmtDate(c.fecha), hora:c.hora}))}">Confirmar por WhatsApp</a>` : ""}
+              ${c.estado!=="confirmada"&&c.estado!=="atendida" ? `<button class="btn sm" data-st="confirmada" data-id="${c.id}">Confirmada</button>`:""}
+              ${c.estado!=="atendida" ? `<button class="btn sm" data-st="atendida" data-id="${c.id}">Atendida</button><button class="btn sm" data-st="no_asistio" data-id="${c.id}">No asistió</button>`:""}
+              ${isMed() && c.estado!=="cancelada" ? (Object.values(S.aten).some(a => a.citaId === c.id) ? `<button class="btn sm" data-hist="${c.pacId}">Ver historia</button>` : `<button class="btn sm pri" data-aten="${c.id}">Registrar atención</button>`):""}
+            </div></div></div>`; }).join("") : `<p class="muted">No hay citas este día.</p>`}
+    </div>`);
+  $("#aPrev").onclick = () => go("agenda", {day:addDays(day,-7)});
+  $("#aNext").onclick = () => go("agenda", {day:addDays(day,7)});
+  $("#aToday").onclick = () => go("agenda", {day:today()});
+  $("#aDate").onchange = e => e.target.value && go("agenda", {day:e.target.value});
+  $("#aNew").onclick = () => citaForm({fecha:day});
+  v.onclick = async e => {
+    const t = e.target;
+    if (t.dataset.d) go("agenda", {day:t.closest("button").dataset.d});
+    else if (t.closest(".week button")) go("agenda", {day:t.closest(".week button").dataset.d});
+    else if (t.dataset.pac){ e.preventDefault(); go("paciente", {pacId:t.dataset.pac, sub:"datos"}); }
+    else if (t.dataset.edit) citaForm(S.cita[t.dataset.edit]);
+    else if (t.dataset.hist) go("paciente", {pacId:t.dataset.hist, sub:"historia"});
+    else if (t.dataset.st){ const c = S.cita[t.dataset.id]; c.estado = t.dataset.st; await save("cita", c); await audit("cita_estado", `${ESTADOS[c.estado]} · ${c.fecha} ${c.hora}`, c.pacId); go("agenda"); }
+    else if (t.dataset.aten){ const c = S.cita[t.dataset.aten]; if (c.estado !== "atendida"){ c.estado = "atendida"; await save("cita", c); } atenForm(c.pacId, null, c); }
+  };
+}
+
+function pacPicker(selId){
+  return `<label class="f wide">Paciente
+    <input type="search" id="ppSearch" placeholder="Buscar por nombre, documento o teléfono" autocomplete="off">
+    <select id="ppSel" size="5" style="margin-top:4px">${pacList().map(p => `<option value="${p.id}" ${p.id===selId?"selected":""}>${esc(pacName(p))} · ${esc(p.docNum||"")} · ${esc(p.tel||"")}</option>`).join("")}</select>
+  </label>
+  <div class="wide small"><a href="#" id="ppNew">+ Paciente nuevo (datos rápidos)</a></div>
+  <div class="wide hidden grid" id="ppQuick">
+    <label class="f">Nombres<input type="text" id="qNom"></label><label class="f">Apellidos<input type="text" id="qApe"></label>
+    <label class="f">Celular<input type="tel" id="qTel"></label>
+  </div>`;
+}
+function wirePacPicker(){
+  const s = $("#ppSearch"), sel = $("#ppSel");
+  s.oninput = () => { const q = s.value.toLowerCase(); $$("option", sel).forEach(o => o.hidden = q && !o.textContent.toLowerCase().includes(q)); };
+  $("#ppNew").onclick = e => { e.preventDefault(); $("#ppQuick").classList.toggle("hidden"); };
+}
+async function resolvePicker(){
+  if (!$("#ppQuick").classList.contains("hidden") && $("#qNom").value.trim()){
+    const p = await save("pac", {nombres:$("#qNom").value.trim(), apellidos:$("#qApe").value.trim(), tel:$("#qTel").value.trim(), incompleto:true});
+    await audit("paciente_crear", "Registro rápido desde agenda", p.id); return p.id;
+  }
+  return $("#ppSel").value || null;
+}
+
+function citaForm(c){
+  const isNew = !c.id; c = {estado:"programada", dur:30, hora:"09:00", proc:"valoracion", ...c};
+  modal(isNew ? "Nueva cita" : "Editar cita", `<div class="grid">
+    ${pacPicker(c.pacId)}
+    <label class="f">Fecha<input type="date" id="cFecha" value="${c.fecha||today()}"></label>
+    <label class="f">Hora<input type="time" id="cHora" value="${c.hora}" step="300"></label>
+    <label class="f">Duración (min)<input type="number" id="cDur" value="${c.dur}" min="5" step="5"></label>
+    <label class="f">Tipo / procedimiento<select id="cProc">${(cfg().procs||[]).map(p => `<option value="${p.id}" ${p.id===c.proc?"selected":""}>${esc(p.nombre)}</option>`).join("")}</select></label>
+    <label class="f">Estado<select id="cEst">${Object.entries(ESTADOS).map(([k,l]) => `<option value="${k}" ${k===c.estado?"selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="f wide">Nota (no clínica)<input type="text" id="cNota" value="${esc(c.nota||"")}" placeholder="Ej.: viene con acompañante, pidió factura"></label>
+  </div><p id="cErr" class="small" style="color:var(--bad)"></p>`,
+  [ ...(isNew ? [] : [{label:"Eliminar cita", cls:"bad", onClick: async () => { if (!(await confirmBox("Eliminar cita", "¿Eliminar esta cita? Para el historial es mejor marcarla como cancelada.", "Eliminar"))) return; delete S.cita[c.id]; await recDel(`cita:${c.id}`); await audit("cita_eliminar", `${c.fecha} ${c.hora}`, c.pacId); go("agenda"); }}]),
+    {label:"Cancelar"},
+    {label:"Guardar", cls:"pri", onClick: async () => {
+      const pacId = await resolvePicker();
+      if (!pacId){ $("#cErr").textContent = "Elige o crea un paciente."; return false; }
+      const fecha = $("#cFecha").value, hora = $("#cHora").value, dur = Number($("#cDur").value)||30;
+      const choque = citasDe(fecha).find(x => x.id !== c.id && x.estado !== "cancelada" && overlap(x.hora, x.dur||30, hora, dur));
+      if (choque && !c._ok){ $("#cErr").textContent = `Se cruza con la cita de ${pacName(S.pac[choque.pacId])} a las ${choque.hora}. Pulsa Guardar otra vez para guardarla igual.`; c._ok = true; return false; }
+      delete c._ok;
+      Object.assign(c, {pacId, fecha, hora, dur, proc:$("#cProc").value, estado:$("#cEst").value, nota:$("#cNota").value.trim()});
+      await save("cita", c); await audit(isNew ? "cita_crear" : "cita_editar", `${fecha} ${hora} · ${procName(c.proc)}`, pacId);
+      go("agenda", {day:fecha});
+    }}]);
+  wirePacPicker();
+}
+function overlap(h1, d1, h2, d2){ const m = h => { const [a,b] = h.split(":").map(Number); return a*60+b; }; const a1 = m(h1), a2 = m(h2); return a1 < a2+d2 && a2 < a1+d1; }
+
+/* =====================================================================
+   PACIENTES
+   ===================================================================== */
+function viewPacientes(v){
+  v.insertAdjacentHTML("beforeend", `
+    <div class="row spread" style="margin-bottom:10px"><input type="search" id="pSearch" placeholder="Buscar paciente" style="max-width:360px"><button class="btn pri" id="pNew">+ Nuevo paciente</button></div>
+    <div class="card"><table><thead><tr><th>Paciente</th><th>Documento</th><th>Edad</th><th>Celular</th><th>Última atención</th></tr></thead><tbody id="pBody"></tbody></table></div>`);
+  const draw = q => {
+    q = (q||"").toLowerCase();
+    const rows = pacList().filter(p => !q || `${pacName(p)} ${p.docNum||""} ${p.tel||""}`.toLowerCase().includes(q));
+    $("#pBody").innerHTML = rows.map(p => { const last = Object.values(S.aten).filter(a => a.pacId === p.id).sort((a,b)=>b.fecha.localeCompare(a.fecha))[0];
+      return `<tr class="click" data-id="${p.id}"><td>${esc(pacName(p))} ${p.incompleto ? `<span class="pill" style="color:var(--warn)">datos incompletos</span>`:""}</td><td>${esc((p.docTipo||"")+" "+(p.docNum||""))}</td><td>${age(p.nacimiento)}</td><td>${esc(p.tel||"")}</td><td>${last ? fmtDate(last.fecha) : "—"}</td></tr>`; }).join("") || `<tr><td colspan="5" class="muted">No hay pacientes.</td></tr>`;
+  };
+  draw(); $("#pSearch").oninput = e => draw(e.target.value);
+  $("#pBody").onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) go("paciente", {pacId:tr.dataset.id, sub:"datos"}); };
+  $("#pNew").onclick = () => go("paciente", {pacId:null, sub:"datos"});
+}
+
+const DOC_TIPOS = ["CC","CE","TI","PA","PPT","RC","Otro"];
+function viewPaciente(v){
+  const p = VIEW.pacId ? S.pac[VIEW.pacId] : {};
+  const isNew = !p.id;
+  const subs = isNew ? [["datos","Datos"]] : [["datos","Datos"], ...(isMed() ? [["historia","Historia clínica"],["fotos","Fotos"]] : []), ["citas","Citas"], ["pagos","Pagos"], ["autoriz","Autorizaciones"]];
+  if (!subs.find(s => s[0] === VIEW.sub)) VIEW.sub = "datos";
+  v.insertAdjacentHTML("beforeend", `
+    <div class="row spread"><div><a href="#" onclick="go('pacientes');return false">← Pacientes</a><h2 style="margin-top:6px">${isNew ? "Nuevo paciente" : esc(pacName(p))}</h2>
+    ${!isNew ? `<div class="small muted">${esc((p.docTipo||"")+" "+(p.docNum||""))} ${p.nacimiento ? "· "+age(p.nacimiento)+" años" : ""} ${p.tel ? "· "+esc(p.tel) : ""}</div>`:""}</div>
+    ${!isNew ? `<div class="row"><button class="btn" id="pCita">+ Cita</button>${isMed() ? `<button class="btn pri" id="pAten">+ Atención</button>`:""}</div>`:""}</div>
+    <div class="subtabs">${subs.map(([k,l]) => `<button data-s="${k}" class="${k===VIEW.sub?"on":""}">${l}</button>`).join("")}</div>
+    <div id="pSub"></div>`);
+  $(".subtabs").onclick = e => { const b = e.target.closest("button"); if (b){ VIEW.sub = b.dataset.s; go("paciente"); } };
+  if (!isNew){ $("#pCita").onclick = () => citaForm({pacId:p.id, fecha:today()}); if (isMed()) $("#pAten").onclick = () => atenForm(p.id); }
+  const box = $("#pSub");
+  ({datos:subDatos, historia:subHistoria, fotos:subFotos, citas:subCitas, pagos:subPagos, autoriz:subAutoriz})[VIEW.sub](box, p, isNew);
+}
+
+function subDatos(box, p, isNew){
+  const F = (id, label, type="text", extra="") => `<label class="f">${label}<input type="${type}" id="d_${id}" value="${esc(p[id]||"")}" ${extra}></label>`;
+  box.innerHTML = `
+  <div class="card"><h3>Identificación</h3><div class="grid">
+    ${F("nombres","Nombres *")}${F("apellidos","Apellidos *")}
+    <label class="f">Tipo de documento<select id="d_docTipo">${DOC_TIPOS.map(t => `<option ${t===(p.docTipo||"CC")?"selected":""}>${t}</option>`).join("")}</select></label>
+    ${F("docNum","Número de documento *")}
+    ${F("nacimiento","Fecha de nacimiento *","date")}
+    <label class="f">Sexo<select id="d_sexo">${["","Femenino","Masculino","Intersexual"].map(t => `<option ${t===(p.sexo||"")?"selected":""}>${t}</option>`).join("")}</select></label>
+    <label class="f">Estado civil<select id="d_civil">${["","Soltero(a)","Casado(a)","Unión libre","Separado(a)","Viudo(a)"].map(t => `<option ${t===(p.civil||"")?"selected":""}>${t}</option>`).join("")}</select></label>
+    ${F("ocupacion","Ocupación")}
+  </div></div>
+  <div class="card"><h3>Contacto y residencia</h3><div class="grid">
+    ${F("tel","Celular / WhatsApp *","tel")}${F("email","Correo","email")}
+    ${F("direccion","Dirección")}${F("ciudad","Ciudad / municipio de residencia")}
+    ${F("aseguradora","EPS / aseguradora")}
+    <label class="f">Tipo de vinculación<select id="d_vinculacion">${["","Contributivo","Subsidiado","Especial / excepción","Particular sin afiliación"].map(t => `<option ${t===(p.vinculacion||"")?"selected":""}>${t}</option>`).join("")}</select></label>
+    ${F("canal","¿Cómo nos conoció?","text",'placeholder="Instagram, referido, etc."')}
+  </div></div>
+  <div class="card"><h3>Acompañante o responsable</h3><div class="grid">
+    ${F("respNombre","Nombre")}${F("respParentesco","Parentesco")}${F("respTel","Teléfono","tel")}
+  </div></div>
+  ${isMed() ? `<div class="card"><h3>Antecedentes (clínico)</h3><p class="small muted">Se copian a cada atención nueva. Lo que se registra en una atención cerrada no se puede cambiar.</p><div class="grid">
+    ${["alergias:Alergias","medicamentos:Medicamentos actuales","patologicos:Patológicos","quirurgicos:Quirúrgicos y procedimientos estéticos previos","ginecoobst:Gineco-obstétricos (embarazo, lactancia)","otrosAnt:Otros (tabaquismo, autoinmunes, herpes, queloides…)"].map(s => { const [k,l] = s.split(":"); return `<label class="f wide">${l}<textarea id="d_${k}">${esc(p.ant?.[k]||"")}</textarea></label>`; }).join("")}
+  </div></div>` : ""}
+  <div class="row spread"><span>${!isNew ? `<button class="btn bad" id="dArch">${p.archivado ? "Reactivar" : "Archivar paciente"}</button>` : ""}</span><button class="btn pri" id="dSave">Guardar</button></div>
+  <p id="dErr" class="small" style="color:var(--bad)"></p>`;
+  $("#dSave").onclick = async () => {
+    const o = isNew ? {} : p;
+    ["nombres","apellidos","docTipo","docNum","nacimiento","sexo","civil","ocupacion","tel","email","direccion","ciudad","aseguradora","vinculacion","canal","respNombre","respParentesco","respTel"].forEach(k => o[k] = $("#d_"+k).value.trim());
+    if (!o.nombres || !o.apellidos) return $("#dErr").textContent = "Nombres y apellidos son obligatorios.";
+    if (o.docNum){ const dup = Object.values(S.pac).find(x => x.id !== o.id && x.docNum === o.docNum && x.docTipo === o.docTipo); if (dup) return $("#dErr").textContent = `Ya existe un paciente con ese documento: ${pacName(dup)}.`; }
+    if (isMed()){ o.ant = o.ant || {}; ["alergias","medicamentos","patologicos","quirurgicos","ginecoobst","otrosAnt"].forEach(k => o.ant[k] = $("#d_"+k).value.trim()); }
+    o.incompleto = !(o.docNum && o.nacimiento && o.tel && o.sexo);
+    await save("pac", o); await audit(isNew ? "paciente_crear" : "paciente_editar", pacName(o), o.id);
+    toast("Paciente guardado"); go("paciente", {pacId:o.id, sub:"datos"});
+  };
+  if (!isNew) $("#dArch").onclick = async () => { p.archivado = !p.archivado; await save("pac", p); await audit(p.archivado ? "paciente_archivar" : "paciente_reactivar", pacName(p), p.id); go("pacientes"); };
+}
+
+function subCitas(box, p){
+  const cs = Object.values(S.cita).filter(c => c.pacId === p.id).sort((a,b) => (b.fecha+b.hora).localeCompare(a.fecha+a.hora));
+  box.innerHTML = `<div class="card"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>
+    ${cs.map(c => `<tr class="click" data-d="${c.fecha}"><td>${fmtDate(c.fecha)}</td><td>${esc(c.hora)}</td><td>${esc(procName(c.proc))}</td><td><span class="pill st-${c.estado}">${ESTADOS[c.estado]}</span></td></tr>`).join("") || `<tr><td colspan="4" class="muted">Sin citas.</td></tr>`}
+  </tbody></table></div>`;
+  box.onclick = e => { const tr = e.target.closest("tr[data-d]"); if (tr) go("agenda", {day:tr.dataset.d}); };
+}
+
+/* ---------- Autorizaciones (Ley 1581 y consentimientos) ---------- */
+const AUTS = [
+  ["datos","Tratamiento de datos personales y sensibles (Ley 1581 de 2012)"],
+  ["fotoHC","Fotografías para la historia clínica"],
+  ["fotoAcad","Fotografías para uso académico sin identificar"],
+  ["fotoRedesSin","Fotografías en redes, sin rostro"],
+  ["fotoRedesCon","Fotografías en redes, con rostro"],
+  ["whatsapp","Contacto por WhatsApp para citas y controles"],
+  ["correo","Contacto por correo (envío de cuidados e indicaciones)"],
+];
+function subAutoriz(box, p){
+  p.aut = p.aut || {};
+  box.innerHTML = `<div class="card"><p class="small muted">Marca solo lo que el paciente firmó. Guarda el documento firmado (físico o escaneado). La autorización de redes se puede revocar en cualquier momento.</p>
+  <table><thead><tr><th>Autorización</th><th>Estado</th><th>Fecha</th><th>Soporte</th></tr></thead><tbody>
+  ${AUTS.map(([k,l]) => { const a = p.aut[k]||{}; return `<tr><td>${l}</td>
+    <td><select data-k="${k}" data-f="estado">${["","Otorgada","Negada","Revocada"].map(t => `<option ${t===(a.estado||"")?"selected":""}>${t}</option>`).join("")}</select></td>
+    <td><input type="date" data-k="${k}" data-f="fecha" value="${a.fecha||""}"></td>
+    <td><input type="text" data-k="${k}" data-f="soporte" value="${esc(a.soporte||"")}" placeholder="Ej.: firmado en papel, carpeta 2026"></td></tr>`; }).join("")}
+  </tbody></table><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn pri" id="auSave">Guardar</button></div></div>`;
+  $("#auSave").onclick = async () => {
+    $$("[data-k]", box).forEach(el => { const k = el.dataset.k; p.aut[k] = p.aut[k]||{}; p.aut[k][el.dataset.f] = el.value; });
+    await save("pac", p); await audit("autorizaciones_editar", AUTS.map(([k]) => `${k}:${p.aut[k]?.estado||"-"}`).join(", "), p.id); toast("Autorizaciones guardadas");
+  };
+}
+
+/* =====================================================================
+   HISTORIA CLÍNICA (atenciones)
+   ===================================================================== */
+function subHistoria(box, p){
+  const ats = Object.values(S.aten).filter(a => a.pacId === p.id).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  box.innerHTML = `${!p.aut?.datos?.estado ? `<div class="banner warn">Falta registrar la autorización de tratamiento de datos de este paciente (pestaña Autorizaciones).</div>` : ""}
+  <div class="card"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Motivo / procedimiento</th><th>Estado</th></tr></thead><tbody>
+  ${ats.map(a => `<tr class="click" data-id="${a.id}"><td>${fmtDT(a.fecha)}</td><td>${esc(procName(a.tipo))}</td><td>${esc(a.motivo||"").slice(0,80)}</td><td><span class="pill st-${a.estado}">${a.estado === "cerrada" ? "Cerrada y firmada" : "Borrador"}</span></td></tr>`).join("") || `<tr><td colspan="4" class="muted">Sin atenciones registradas.</td></tr>`}
+  </tbody></table></div>`;
+  box.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr){ const a = S.aten[tr.dataset.id]; a.estado === "cerrada" ? atenView(a) : atenForm(a.pacId, a); } };
+}
+
+function aplRow(x={}){
+  return `<div class="apl grid">
+    <label class="f">Producto<input type="text" data-a="producto" value="${esc(x.producto||"")}" placeholder="Nombre comercial"></label>
+    <label class="f">Registro INVIMA<input type="text" data-a="invima" value="${esc(x.invima||"")}"></label>
+    <label class="f">Lote<input type="text" data-a="lote" value="${esc(x.lote||"")}"></label>
+    <label class="f">Vencimiento<input type="date" data-a="venc" value="${x.venc||""}"></label>
+    <label class="f">Zona(s)<input type="text" data-a="zona" value="${esc(x.zona||"")}"></label>
+    <label class="f">Cantidad<input type="text" data-a="cantidad" value="${esc(x.cantidad||"")}" placeholder="Ej.: 20 U / 1 ml"></label>
+    <label class="f">Técnica / plano<input type="text" data-a="tecnica" value="${esc(x.tecnica||"")}" placeholder="Ej.: cánula 25G, supraperióstico"></label>
+    <div class="row" style="align-items:flex-end"><button class="btn sm bad" data-rm>Quitar</button></div>
+  </div>`;
+}
+
+const ATEN_FIELDS = [
+  ["motivo","Motivo de consulta (en palabras del paciente)"],
+  ["enfermedad","Enfermedad actual / expectativas"],
+  ["revision","Revisión por sistemas"],
+  ["examen","Examen físico y análisis facial (signos vitales si aplica)"],
+  ["diagnostico","Impresión diagnóstica"],
+  ["cie10","Código CIE-10 (opcional)"],
+  ["plan","Plan y conducta"],
+  ["indicaciones","Indicaciones y cuidados entregados"],
+  ["complicaciones","Complicaciones del procedimiento (hematoma, edema, asimetría…; si no hubo, escribir \"ninguna\")"],
+  ["eventosAdv","Eventos adversos atribuibles al producto o medicamento (si no hubo, escribir \"ninguno\")"],
+];
+
+function atenForm(pacId, a=null, cita=null){
+  const p = S.pac[pacId];
+  const isNew = !a;
+  a = a || {pacId, fecha:nowISO(), tipo:cita?.proc || "valoracion", citaId:cita?.id||"", estado:"borrador", ant:{...(p.ant||{})}, apl:[], consent:{}};
+  const proc = procById(a.tipo);
+  if (isNew && !a.indicaciones && proc?.cuidados) a.indicaciones = proc.cuidados;
+  modal(`${isNew ? "Nueva atención" : "Atención (borrador)"} · ${pacName(p)}`, `
+    ${p.incompleto ? `<div class="banner warn">Datos de identificación incompletos (documento, fecha de nacimiento, sexo o celular). Complétalos en la pestaña Datos.</div>`:""}
+    <div class="grid">
+      <label class="f">Fecha y hora<input type="datetime-local" id="aFecha" value="${toLocalDT(a.fecha)}"></label>
+      <label class="f">Tipo<select id="aTipo">${(cfg().procs||[]).map(x => `<option value="${x.id}" ${x.id===a.tipo?"selected":""}>${esc(x.nombre)}</option>`).join("")}</select></label>
+      ${ATEN_FIELDS.filter(([k]) => k !== "indicaciones").map(([k,l]) => k === "cie10" ? `<label class="f">${l}<input type="text" id="a_${k}" value="${esc(a[k]||"")}"></label>` : `<label class="f wide">${l}<textarea id="a_${k}">${esc(a[k]||"")}</textarea></label>`).join("")}
+    </div>
+    <h3 style="margin-top:14px">Antecedentes al momento de la atención</h3>
+    <div class="grid">${["alergias:Alergias","medicamentos:Medicamentos","patologicos:Patológicos","quirurgicos:Quirúrgicos / estéticos previos","ginecoobst:Gineco-obstétricos","otrosAnt:Otros"].map(s => { const [k,l] = s.split(":"); return `<label class="f">${l}<textarea id="aa_${k}">${esc(a.ant?.[k]||"")}</textarea></label>`; }).join("")}</div>
+    <h3 style="margin-top:14px">Procedimiento: productos aplicados</h3>
+    <p class="small muted">Solo productos con registro INVIMA vigente. Registra el lote de cada uno (trazabilidad y farmacovigilancia).</p>
+    <div id="aplBox">${(a.apl||[]).map(aplRow).join("")}</div>
+    <button class="btn sm" id="aplAdd">+ Agregar producto</button>
+    <h3 style="margin-top:14px">Consentimiento y seguimiento</h3>
+    <div class="grid">
+      <label class="f">Consentimiento informado del procedimiento<select id="aCons">${["","Firmado","No aplica (solo valoración)","Pendiente"].map(t => `<option ${t===(a.consent?.estado||"")?"selected":""}>${t}</option>`).join("")}</select></label>
+      <label class="f">Referencia del consentimiento<input type="text" id="aConsRef" value="${esc(a.consent?.ref||"")}" placeholder="Ej.: formato v1, anexo toxina"></label>
+      <label class="f">Próximo control (fecha)<input type="date" id="aCtrl" value="${a.ctrlFecha || (isNew && proc?.control ? ctrlDesde(today(), proc.control) : "")}"><span class="small muted" id="aCtrlNota"></span></label>
+      <label class="f">Motivo del control<input type="text" id="aCtrlMot" value="${esc(a.ctrlMotivo || (proc?.control ? "Control de " + proc.nombre.toLowerCase() : ""))}"></label>
+      <label class="f wide" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="aAlarma" ${a.alarmaExplicada?"checked":""}> Se explicaron los signos de alarma y se entregó la hoja de cuidados</label>
+      <label class="f" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink)"><input type="checkbox" id="aInv" ${a.invima?.reportado?"checked":""}> Evento adverso reportado al INVIMA</label>
+      <label class="f">Fecha del reporte al INVIMA<input type="date" id="aInvF" value="${a.invima?.fecha||""}"></label>
+    </div>
+    <div class="card" style="margin-top:16px;background:#fbf7f4">
+    <h3 style="margin-top:0">Información para el paciente</h3>
+    <p class="small muted">Todo esto va en la hoja de cuidados y en el correo. Los textos base se editan en Ajustes.</p>
+    <label class="f">Indicaciones y cuidados entregados<textarea id="a_indicaciones" style="min-height:170px">${esc(a.indicaciones||"")}</textarea></label>
+    <details id="aRiesgos" open style="margin-top:14px"><summary><b>Posibles efectos y complicaciones</b></summary><div class="small" id="aRiesgosBox">${riesgosHTML(a.tipo) || "<p class='muted'>Este procedimiento no tiene texto de efectos y complicaciones. Se agrega en Ajustes.</p>"}</div></details>
+    <h4 style="margin:14px 0 6px">Signos de alarma</h4>
+    <div class="hoja-alarma" id="aAlarmaBox" style="margin-top:0">${alarmaBoxHTML(a.tipo)}</div>
+    <p class="small muted">Esta lista va en la hoja de cuidados y en el correo al paciente. Se edita en Ajustes.</p>
+    <div class="row" style="margin-top:12px">
+      <button class="btn pri" id="aPdf">Enviar PDF</button>
+      <button class="btn sm" id="aMail" style="align-self:center">Otras opciones (texto, imprimir)</button>
+    </div>
+    </div>
+    <p id="aErr" class="small" style="color:var(--bad)"></p>`,
+  [ ...(!isNew ? [{label:"Eliminar borrador", cls:"bad", onClick: async () => { if (!(await confirmBox("Eliminar borrador", "Se eliminará este borrador. Las atenciones cerradas no se pueden eliminar.", "Eliminar"))) return; delete S.aten[a.id]; await recDel(`aten:${a.id}`); await audit("atencion_borrador_eliminar", fmtDT(a.fecha), pacId); go("paciente", {pacId, sub:"historia"}); }}] : []),
+    {label:"Guardar borrador", onClick: async () => { collect(); await save("aten", a); await audit(isNew ? "atencion_crear" : "atencion_editar", "Borrador · " + fmtDT(a.fecha), pacId); toast("Borrador guardado"); go("paciente", {pacId, sub:"historia"}); }},
+    {label:"Cerrar y firmar", cls:"pri", onClick: async () => {
+      collect();
+      const falta = [];
+      if (!a.motivo) falta.push("motivo de consulta"); if (!a.examen) falta.push("examen físico"); if (!a.diagnostico) falta.push("impresión diagnóstica"); if (!a.plan) falta.push("plan");
+      if (a.apl.length && a.apl.some(x => !x.producto || !x.lote || !x.invima)) falta.push("producto, registro INVIMA y lote de cada producto aplicado");
+      if (a.apl.length && a.consent.estado !== "Firmado") falta.push("consentimiento informado firmado");
+      if (!a.complicaciones) falta.push("complicaciones (escribe \"ninguna\" si no hubo)");
+      if (!a.eventosAdv) falta.push("eventos adversos (escribe \"ninguno\" si no hubo)");
+      if (!a.alarmaExplicada) falta.push("confirmar que se explicaron los signos de alarma");
+      if (falta.length){ $("#aErr").textContent = "Falta: " + falta.join(", ") + "."; return false; }
+      await save("aten", a);
+      if (!(await confirmBox("Cerrar y firmar", `Al cerrar, la atención queda firmada por <b>${esc(USER.nombre)}</b> y ya no se puede modificar. Solo se podrán agregar notas aclaratorias con fecha.`, "Cerrar y firmar"))) { go("paciente", {pacId, sub:"historia"}); return; }
+      await closeAten(a);
+    }}]);
+  const guardarYSeguir = async () => { collect(); const nuevo = !a.id; await save("aten", a); if (nuevo) await audit("atencion_crear", "Borrador · " + fmtDT(a.fecha), pacId); };
+  $("#aMail").onclick = async () => { await guardarYSeguir(); enviarCuidados(a, true); };
+  $("#aPdf").onclick = async e => { const b = e.currentTarget; await guardarYSeguir(); enviarPDF(a, b); };
+  $("#aplAdd").onclick = () => $("#aplBox").insertAdjacentHTML("beforeend", aplRow());
+  $("#aplBox").onclick = e => { if (e.target.dataset.rm !== undefined) e.target.closest(".apl").remove(); };
+  const notaCtrl = () => { const v = $("#aCtrl").value, x = procById($("#aTipo").value); $("#aCtrlNota").textContent = v && x?.control && v !== addDays(today(), x.control) && v === ctrlDesde(today(), x.control) ? "Movido al siguiente día hábil (domingo o festivo)." : (v && (parseYMD(v).getDay()===0 || esFestivo(v)) ? "Ojo: esa fecha es domingo o festivo." : ""); };
+  notaCtrl(); $("#aCtrl").onchange = notaCtrl;
+  $("#aTipo").onchange = () => { $("#aAlarmaBox").innerHTML = alarmaBoxHTML($("#aTipo").value); $("#aRiesgosBox").innerHTML = riesgosHTML($("#aTipo").value) || "<p class='muted'>Este procedimiento no tiene texto de efectos y complicaciones. Se agrega en Ajustes.</p>"; const x = procById($("#aTipo").value); if (x?.control){ $("#aCtrl").value = ctrlDesde(today(), x.control); $("#aCtrlMot").value = "Control de " + x.nombre.toLowerCase(); } if (x?.cuidados && !$("#a_indicaciones").value.trim()) $("#a_indicaciones").value = x.cuidados; notaCtrl(); };
+  function collect(){
+    a.fecha = fromLocalDT($("#aFecha").value) || a.fecha; a.tipo = $("#aTipo").value;
+    ATEN_FIELDS.forEach(([k]) => a[k] = $("#a_"+k).value.trim());
+    a.ant = {}; ["alergias","medicamentos","patologicos","quirurgicos","ginecoobst","otrosAnt"].forEach(k => a.ant[k] = $("#aa_"+k).value.trim());
+    a.apl = $$(".apl", $("#aplBox")).map(row => Object.fromEntries($$("[data-a]", row).map(i => [i.dataset.a, i.value.trim()]))).filter(x => Object.values(x).some(Boolean));
+    a.consent = {estado:$("#aCons").value, ref:$("#aConsRef").value.trim()};
+    a.ctrlFecha = $("#aCtrl").value; a.ctrlMotivo = $("#aCtrlMot").value.trim();
+    a.alarmaExplicada = $("#aAlarma").checked; a.invima = {reportado:$("#aInv").checked, fecha:$("#aInvF").value};
+  }
+}
+function toLocalDT(iso){ const d = new Date(iso); return `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function fromLocalDT(s){ return s ? new Date(s).toISOString() : ""; }
+
+async function closeAten(a){
+  a.estado = "cerrada"; a.cerradaEn = nowISO(); a.firmadaPor = {id:USER.id, nombre:USER.nombre, registro:USER.registro||""};
+  const {addenda, hash, upd, updBy, ...content} = a;
+  a.hash = await sha256(JSON.stringify(content));
+  a.addenda = a.addenda || [];
+  await save("aten", a);
+  await audit("atencion_cerrar", `${fmtDT(a.fecha)} · huella ${a.hash.slice(0,12)}`, a.pacId);
+  if (a.ctrlFecha){ await save("ctrl", {pacId:a.pacId, fecha:a.ctrlFecha, motivo:a.ctrlMotivo||"Control", atenId:a.id, hecho:false}); }
+  // marcar autorización de datos del paciente como mínima comprobación
+  const p = S.pac[a.pacId]; p.ultimaAtencion = a.fecha; await save("pac", p);
+  toast("Atención cerrada y firmada"); go("paciente", {pacId:a.pacId, sub:"historia"});
+}
+
+function atenHTML(a, forPrint=false){
+  const p = S.pac[a.pacId];
+  const A = a.ant||{};
+  return `
+  ${forPrint ? `<h1>RUIDEX · Historia clínica · SIMULADOR, DATOS FICTICIOS</h1><div class="kv"><div>Paciente</div><div>${esc(pacName(p))}</div><div>Documento</div><div>${esc((p.docTipo||"")+" "+(p.docNum||""))}</div><div>Fecha de nacimiento / edad</div><div>${esc(p.nacimiento||"")} ${p.nacimiento ? "("+age(p.nacimiento)+" años)" : ""}</div><div>Sexo / estado civil</div><div>${esc(p.sexo||"")} ${esc(p.civil||"")}</div><div>Ocupación</div><div>${esc(p.ocupacion||"")}</div><div>Dirección / ciudad</div><div>${esc(p.direccion||"")} ${esc(p.ciudad||"")}</div><div>Teléfono</div><div>${esc(p.tel||"")}</div><div>Aseguradora / vinculación</div><div>${esc(p.aseguradora||"")} ${esc(p.vinculacion||"")}</div><div>Responsable</div><div>${esc(p.respNombre||"")} ${esc(p.respParentesco||"")} ${esc(p.respTel||"")}</div></div><h2>Atención</h2>` : ""}
+  <div class="kv"><div>Fecha y hora</div><div>${fmtDT(a.fecha)}</div><div>Tipo</div><div>${esc(procName(a.tipo))}</div>
+  ${ATEN_FIELDS.filter(([k]) => !(a.eventos && (k==="complicaciones"||k==="eventosAdv"))).map(([k,l]) => `<div>${l.replace(/\s*\(.*\)$/,"")}</div><div style="white-space:pre-wrap">${esc(a[k]||"—")}</div>`).join("")}
+  ${a.eventos ? `<div>Complicaciones o eventos adversos</div><div style="white-space:pre-wrap">${esc(a.eventos)}</div>` : ""}
+  ${a.alarmaExplicada !== undefined ? `<div>Signos de alarma explicados</div><div>${a.alarmaExplicada ? "Sí, con hoja de cuidados" : "No"}</div>` : ""}
+  ${a.invima?.reportado ? `<div>Reporte al INVIMA</div><div>Sí · ${esc(a.invima.fecha||"")}</div>` : ""}</div>
+  <h3 style="margin-top:12px">Antecedentes</h3>
+  <div class="kv">${[["alergias","Alergias"],["medicamentos","Medicamentos"],["patologicos","Patológicos"],["quirurgicos","Quirúrgicos / estéticos"],["ginecoobst","Gineco-obstétricos"],["otrosAnt","Otros"]].map(([k,l]) => `<div>${l}</div><div style="white-space:pre-wrap">${esc(A[k]||"—")}</div>`).join("")}</div>
+  ${a.apl?.length ? `<h3 style="margin-top:12px">Productos aplicados</h3><table><thead><tr><th>Producto</th><th>INVIMA</th><th>Lote</th><th>Venc.</th><th>Zona</th><th>Cantidad</th><th>Técnica</th></tr></thead><tbody>${a.apl.map(x => `<tr><td>${esc(x.producto)}</td><td>${esc(x.invima)}</td><td>${esc(x.lote)}</td><td>${esc(x.venc||"")}</td><td>${esc(x.zona)}</td><td>${esc(x.cantidad)}</td><td>${esc(x.tecnica||"")}</td></tr>`).join("")}</tbody></table>` : ""}
+  ${a.alarmaExplicada ? `<h3 style="margin-top:12px">Signos de alarma explicados al paciente</h3><ul>${alarmaLista(a.tipo).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+  <div class="kv" style="margin-top:12px"><div>Consentimiento</div><div>${esc(a.consent?.estado||"—")} ${esc(a.consent?.ref||"")}</div><div>Próximo control</div><div>${a.ctrlFecha ? fmtDate(a.ctrlFecha)+" · "+esc(a.ctrlMotivo||"") : "—"}</div></div>
+  ${a.estado === "cerrada" ? `<p class="small" style="margin-top:12px"><b>Firmado por:</b> ${esc(a.firmadaPor?.nombre)} ${a.firmadaPor?.registro ? "· Reg. "+esc(a.firmadaPor.registro) : ""} · ${fmtDT(a.cerradaEn)}<br><span class="muted">Huella de integridad: ${esc(a.hash)}</span></p>` : ""}
+  ${(a.addenda||[]).length ? `<h3>Notas aclaratorias</h3>${a.addenda.map(n => `<div class="addendum"><div class="small muted">${fmtDT(n.ts)} · ${esc(n.user)}</div><div style="white-space:pre-wrap">${esc(n.texto)}</div></div>`).join("")}` : ""}
+  ${forPrint ? `<p style="margin-top:28pt">_______________________________<br>${esc(a.firmadaPor?.nombre||"")}<br>Firma del profesional</p>` : ""}`;
+}
+function envioHTML(a){ const es = enviosDe(a.id); if (!es.length) return `<p class="small muted" style="margin-top:10px">Correo de cuidados: no enviado.</p>`;
+  return `<div class="banner ${es.some(e => e.confirmadoEn) ? "info" : "warn"}" style="margin-top:10px">${es.map(e => `Correo de cuidados abierto el ${fmtDT(e.enviadoEn)} (${esc(e.via||"")}) para ${esc(e.email)} · ${e.confirmadoEn ? `<b>Recibido</b> el ${fmtDT(e.confirmadoEn)}` : `<b>Sin confirmar</b> <button class="btn sm" data-recibido="${e.id}">Marcar recibido</button>`}`).join("<br>")}</div>`; }
+function atenView(a){
+  modal(`Atención cerrada · ${pacName(S.pac[a.pacId])}`, atenHTML(a) + `<div id="envBox">${envioHTML(a)}</div>`, [
+    {label:"Imprimir / PDF", onClick: () => { printHTML(atenHTML(a, true)); audit("atencion_imprimir", fmtDT(a.fecha), a.pacId); return false; }},
+    {label:"Otras opciones (texto, imprimir)", onClick: () => { enviarCuidados(a); return false; }},
+    {label:"Enviar PDF", cls:"pri", onClick: () => { enviarPDF(a, [...document.querySelectorAll("#dlgFoot button")].find(b => b.textContent === "Enviar PDF")); return false; }},
+    {label:"Agregar nota aclaratoria", cls:"pri", onClick: () => { addendum(a); return false; }},
+  ]);
+}
+function addendum(a){
+  modal("Nota aclaratoria", `<p class="small muted">La nota queda con fecha, hora y usuario. No modifica lo ya registrado.</p><textarea id="adTxt" style="min-height:120px"></textarea>
+    ${a.invima?.reportado ? "" : `<label class="row small" style="margin-top:8px"><input type="checkbox" id="adInv"> Esta nota registra el reporte del evento adverso al INVIMA (hoy)</label>`}`, [
+    {label:"Cancelar"},
+    {label:"Agregar", cls:"pri", onClick: async () => { const t = $("#adTxt").value.trim(); if (!t) return false; a.addenda = a.addenda||[]; a.addenda.push({ts:nowISO(), user:USER.nombre, userId:USER.id, texto:t}); if ($("#adInv")?.checked) a.invimaPost = {reportado:true, fecha:today(), por:USER.nombre}; await save("aten", a); await audit("atencion_nota", fmtDT(a.fecha), a.pacId); toast("Nota agregada"); go("paciente", {pacId:a.pacId, sub:"historia"}); }}]);
+}
+function riesgosBloques(tipo){
+  const out = []; let cur = null;
+  for (const raw of String(procById(tipo)?.riesgos||"").split("\n")){ const l = raw.trim(); if (!l) continue;
+    if (l.startsWith("## ")){ cur = {titulo:l.slice(3), nota:"", items:[]}; out.push(cur); }
+    else { if (!cur){ cur = {titulo:"", nota:"", items:[]}; out.push(cur); } if (l.startsWith("> ")) cur.nota = l.slice(2); else cur.items.push(l); } }
+  return out;
+}
+function itemHTML(x){ const i = x.indexOf(":"); return i > 0 && i < 60 ? `<b>${esc(x.slice(0,i))}:</b>${esc(x.slice(i+1))}` : esc(x); }
+function riesgosHTML(tipo){ const b = riesgosBloques(tipo); if (!b.length) return "";
+  return `<h2 class="hoja-h">Posibles efectos y complicaciones</h2>${b.map(x => `${x.titulo ? `<h3 class="hoja-h3">${esc(x.titulo)}</h3>` : ""}${x.nota ? `<p class="hoja-nota">${esc(x.nota)}</p>` : ""}<ul class="hoja-lista">${x.items.map(i => `<li>${itemHTML(i)}</li>`).join("")}</ul>`).join("")}`; }
+function riesgosTexto(tipo){ const b = riesgosBloques(tipo); if (!b.length) return "";
+  return "\n\nPOSIBLES EFECTOS Y COMPLICACIONES" + b.map(x => `\n\n${x.titulo ? x.titulo.toUpperCase() + "\n" : ""}${x.nota ? x.nota + "\n" : ""}${x.items.map(i => "- " + i).join("\n")}`).join(""); }
+function alarmaBoxHTML(tipo){ const c = cfg(); return `<p style="margin:6px 0">Si el paciente presenta alguno, debe comunicarse de inmediato${c.clinicaTel ? " al <b>"+esc(c.clinicaTel)+"</b>" : ""}:</p><ul style="margin:4px 0">${alarmaLista(tipo).map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="hoja-urg" style="margin:6px 0">${esc(c.urgencias||URGENCIAS_TXT)}</p>`; }
+function alarmaLista(tipo){ const c = cfg(); const extra = (procById(tipo)?.alarma||"").split("\n"); return [...(c.alarmaGeneral||"").split("\n"), ...extra].map(x => x.trim()).filter(Boolean); }
+function cuidadosLista(a){ return String(a.indicaciones || procById(a.tipo)?.cuidados || "").split("\n").map(x => x.trim()).filter(Boolean); }
+const MB_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="none" stroke="#8a5a44" stroke-width="2"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#c9ab93" stroke-width=".8"/><text x="50" y="66" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="46" fill="#6e4532">R</text></svg>`;
+function mbLogo(c, alto){ return c.logo ? `<img src="${c.logo}" alt="">` : `<div style="width:${alto};height:${alto}">${MB_SVG}</div>`; }
+function mbPartes(c){
+  const nombre = c.clinicaNombre || "RUIDEX";
+  const ciudad = c.clinicaCiudad ?? "Santa Marta, Colombia";
+  const cont = [c.clinicaDir, ciudad, c.clinicaTel ? "Tel. " + c.clinicaTel : "", c.clinicaEmail, c.clinicaIG].filter(Boolean).map(esc);
+  const head = `<div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="mb-logo">${mbLogo(c, "15mm")}${c.logo ? "" : `<div><div class="mb-word">${esc(nombre.toUpperCase())}</div><div class="mb-tag">Medicina estética</div></div>`}</div>
+      <div class="mb-cont">${cont.join("<br>")}</div></div><div class="mb-rule"></div><div class="mb-rule2"></div>`;
+  const foot = `<div class="mb-rule2"></div>${esc(nombre)}${c.clinicaNit ? " · NIT " + esc(c.clinicaNit) : ""}${cont.length ? " · " + cont.join(" · ") : ""}<br>Información entregada al paciente después de su atención. Ante cualquier duda, comunícate con nosotros.`;
+  return {head, foot};
+}
+function membrete(c, cuerpo){
+  const {head, foot} = mbPartes(c);
+  return `<div class="mb-hfix">${head}</div><div class="mb-ffix"><div class="mb-foot">${foot}</div></div>${c.logo ? "" : `<div class="mb-mark">${MB_SVG}</div>`}
+    <table class="mb"><thead><tr><td><div class="mb-hsp"></div></td></tr></thead><tfoot><tr><td><div class="mb-fsp"></div></td></tr></tfoot>
+    <tbody><tr><td>${cuerpo}</td></tr></tbody></table>`;
+}
+function hojaHTML(a){
+  const p = S.pac[a.pacId], c = cfg(); const med = a.firmadaPor?.nombre || USER.nombre;
+  const fecha = fmtDate(a.fecha.slice(0,10)) || fmtDT(a.fecha);
+  const cuerpo = `<div class="hoja">
+    <h1 class="mb-title">Cuidados después de tu procedimiento</h1>
+    <p class="mb-intro">Lee con calma esta información y consérvala. Seguir estas indicaciones ayuda a obtener el mejor resultado y a detectar a tiempo cualquier signo de alarma.</p>
+    <div class="mb-ficha"><div><span>Paciente</span>${esc(pacName(p))}</div><div><span>Procedimiento</span>${esc(procName(a.tipo))}</div>
+      <div><span>Fecha</span>${fecha}</div><div><span>Atendido por</span>${esc(med)}</div>${a.ctrlFecha ? `<div><span>Próximo control</span><b>${fmtDate(a.ctrlFecha)}</b></div>` : ""}</div>
+    ${cuidadosLista(a).length ? `<h2 class="hoja-h">Cuidados posteriores</h2>
+    <ol class="hoja-lista">${cuidadosLista(a).map(x => `<li>${esc(x.replace(/^\d+\.\s*/,""))}</li>`).join("")}</ol>` : ""}
+    ${riesgosHTML(a.tipo)}
+    <div class="hoja-alarma"><h2 class="hoja-h">Signos de alarma</h2><p>Si presentas alguno de estos signos, comunícate de inmediato${c.clinicaTel ? ` al <b>${esc(c.clinicaTel)}</b>` : ""}:</p>
+      <ul>${alarmaLista(a.tipo).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <p class="hoja-urg">${esc(c.urgencias||URGENCIAS_TXT)}</p></div>
+    <div class="hoja-pie mb-sec"><div>_____________________________<br>Recibí y entendí esta información<br>${esc(pacName(p))}</div><div>_____________________________<br>${esc(med)}${a.firmadaPor?.registro ? `<br>Reg. ${esc(a.firmadaPor.registro)}` : ""}</div></div>
+  </div>`;
+  return membrete(c, cuerpo);
+}
+function hojaPDF(a){
+  const p = S.pac[a.pacId];
+  const nombre = `Cuidados ${procName(a.tipo)} - ${pacName(p)} - ${a.fecha.slice(0,10)}`.replace(/[\\/:*?"<>|]/g, "");
+  printHTML(hojaHTML(a), {membrete:true, titulo:nombre});
+  toast("En la ventana que se abre, elige Destino: Guardar como PDF");
+  audit("hoja_cuidados_imprimir", fmtDT(a.fecha), a.pacId);
+}
+/* ---------- PDF real (sin impresora): páginas A4 dibujadas y empaquetadas en un PDF ---------- */
+function hojaBloques(a){
+  const p = S.pac[a.pacId], c = cfg(); const med = a.firmadaPor?.nombre || USER.nombre;
+  const fecha = fmtDate(a.fecha.slice(0,10)) || fmtDT(a.fecha); const B = []; const add = (html, keep) => B.push({html, keep:!!keep});
+  add(`<h1 class="mb-title">Cuidados después de tu procedimiento</h1><p class="mb-intro">Lee con calma esta información y consérvala. Seguir estas indicaciones ayuda a obtener el mejor resultado y a detectar a tiempo cualquier signo de alarma.</p>`);
+  add(`<div class="mb-ficha"><div><span>Paciente</span>${esc(pacName(p))}</div><div><span>Procedimiento</span>${esc(procName(a.tipo))}</div><div><span>Fecha</span>${fecha}</div><div><span>Atendido por</span>${esc(med)}</div>${a.ctrlFecha ? `<div><span>Próximo control</span><b>${fmtDate(a.ctrlFecha)}</b></div>` : ""}</div>`);
+  const cl = cuidadosLista(a);
+  if (cl.length){ add(`<h2 class="hoja-h">Cuidados posteriores</h2>`, true); cl.forEach((x,i) => add(`<ol class="hoja-lista" start="${i+1}" style="margin:0"><li>${esc(x.replace(/^\d+\.\s*/,""))}</li></ol>`)); }
+  const rb = riesgosBloques(a.tipo);
+  if (rb.length){ add(`<h2 class="hoja-h">Posibles efectos y complicaciones</h2>`, true);
+    rb.forEach(x => { if (x.titulo || x.nota) add(`${x.titulo ? `<h3 class="hoja-h3">${esc(x.titulo)}</h3>` : ""}${x.nota ? `<p class="hoja-nota">${esc(x.nota)}</p>` : ""}`, true);
+      x.items.forEach(i => add(`<ul class="hoja-lista" style="margin:0"><li>${itemHTML(i)}</li></ul>`)); }); }
+  add(`<div class="hoja-alarma"><h2 class="hoja-h">Signos de alarma</h2><p>Si presentas alguno de estos signos, comunícate de inmediato${c.clinicaTel ? ` al <b>${esc(c.clinicaTel)}</b>` : ""}:</p><ul>${alarmaLista(a.tipo).map(x => `<li>${esc(x)}</li>`).join("")}</ul><p class="hoja-urg">${esc(c.urgencias||URGENCIAS_TXT)}</p></div>`);
+  add(`<div class="hoja-pie"><div>_____________________________<br>Recibí y entendí esta información<br>${esc(pacName(p))}</div><div>_____________________________<br>${esc(med)}${a.firmadaPor?.registro ? `<br>Reg. ${esc(a.firmadaPor.registro)}` : ""}</div></div>`);
+  return B;
+}
+function hojaCSS(){
+  let css = "";
+  for (const sh of document.styleSheets){ let rules; try { rules = sh.cssRules; } catch { continue; }
+    for (const r of rules) if (r.selectorText && /hoja|mb-|mbp/.test(r.selectorText)) css += r.cssText + "\n"; }
+  return css;
+}
+const PG = {w:794, h:1123, x:64, top:155, foot:83};
+async function pdfHoja(a){
+  const c = cfg(); const {head, foot} = mbPartes(c); const css = hojaCSS(); const B = hojaBloques(a);
+  const st = document.createElement("div"); st.style.cssText = `position:fixed;left:-20000px;top:0;width:${PG.w - 2*PG.x}px;background:#fff`;
+  st.innerHTML = `<div class="mbp"><div class="hoja" style="max-width:none">${B.map(b => `<div style="display:flow-root">${b.html}</div>`).join("")}</div></div>`;
+  document.body.appendChild(st);
+  const hs = [...st.querySelectorAll(".hoja > div")].map(d => d.getBoundingClientRect().height); st.remove();
+  const avail = PG.h - PG.top - PG.foot; const pages = [[]]; let used = 0;
+  for (let i = 0; i < B.length; i++){
+    let need = hs[i], j = i; while (B[j].keep && j + 1 < B.length){ j++; need += hs[j]; }
+    if (used > 0 && used + need > avail){ pages.push([]); used = 0; }
+    pages[pages.length-1].push(B[i]); used += hs[i];
+  }
+  const imgs = [];
+  for (let n = 0; n < pages.length; n++){
+    const box = document.createElement("div");
+    box.innerHTML = `<div style="width:${PG.w}px;height:${PG.h}px;background:#fff;position:relative;overflow:hidden;color:#2b2622"><style>${css}</style>
+      ${c.logo ? "" : `<div style="position:absolute;left:${PG.w/2-227}px;top:${PG.h/2-227}px;width:454px;height:454px;opacity:.045">${MB_SVG}</div>`}
+      <div style="position:absolute;top:42px;left:${PG.x}px;right:${PG.x}px">${head}</div>
+      <div class="mbp" style="position:absolute;top:${PG.top}px;left:${PG.x}px;right:${PG.x}px"><div class="hoja" style="max-width:none">${pages[n].map(b => `<div style="display:flow-root">${b.html}</div>`).join("")}</div></div>
+      <div class="mb-foot" style="position:absolute;bottom:30px;left:${PG.x}px;right:${PG.x}px">${foot}<br>Página ${n+1} de ${pages.length}</div></div>`;
+    const xml = new XMLSerializer().serializeToString(box.firstElementChild);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${PG.w}" height="${PG.h}"><foreignObject width="100%" height="100%">${xml}</foreignObject></svg>`;
+    const im = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error("No se pudo dibujar la página")); i.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); });
+    const k = 1.75; const cv = document.createElement("canvas"); cv.width = PG.w * k; cv.height = PG.h * k;
+    const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, 0, cv.width, cv.height);
+    const jb = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.8));
+    imgs.push({bytes:new Uint8Array(await jb.arrayBuffer()), w:cv.width, h:cv.height});
+  }
+  return pdfDeJpegs(imgs, `Cuidados - ${pacName(S.pac[a.pacId])}`);
+}
+function pdfDeJpegs(imgs, titulo){
+  const enc = new TextEncoder(); const parts = []; const offs = []; let len = 0;
+  const put = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); (Array.isArray(body) ? body : [body]).forEach(put); put(`\nendobj\n`); };
+  const W = 595.28, H = 841.89; const N = imgs.length; const kids = imgs.map((_, i) => `${3 + i*3} 0 R`).join(" ");
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1, `<< /Type /Catalog /Pages 2 0 R >>`);
+  obj(2, `<< /Type /Pages /Kids [${kids}] /Count ${N} >>`);
+  imgs.forEach((im, i) => { const pn = 3 + i*3, cn = pn + 1, inn = pn + 2;
+    const cs = `q ${W} 0 0 ${H} 0 0 cm /Im${i} Do Q`;
+    obj(pn, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im${i} ${inn} 0 R >> >> /Contents ${cn} 0 R >>`);
+    obj(cn, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+    obj(inn, [`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`, im.bytes, `\nendstream`]); });
+  const info = 3 + N*3; const t = titulo.replace(/[()\\]/g, "").replace(/[^\x20-\x7E]/g, ch => ({"á":"a","é":"e","í":"i","ó":"o","ú":"u","ñ":"n","Á":"A","É":"E","Í":"I","Ó":"O","Ú":"U","Ñ":"N"}[ch] || ""));
+  obj(info, `<< /Title (${t}) /Producer (RUIDEX) >>`);
+  const xref = len; put(`xref\n0 ${info + 1}\n0000000000 65535 f \n`);
+  for (let n = 1; n <= info; n++) put(String(offs[n]).padStart(10, "0") + " 00000 n \n");
+  put(`trailer\n<< /Size ${info + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, {type:"application/pdf"});
+}
+function correoPDF(a){
+  const p = S.pac[a.pacId], c = cfg(); const med = a.firmadaPor?.nombre || USER.nombre;
+  const asunto = `${c.clinicaNombre||"RUIDEX"} · Cuidados después de tu procedimiento`;
+  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe enviamos adjunta la hoja con los cuidados e información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}. Por favor léela con calma y consérvala.\n\nSi presentas alguno de los signos de alarma que aparecen en la hoja, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : " con nosotros"}.\n\n${CONFIRMA_TXT}\n\nUn saludo,\n${med}\n${c.clinicaNombre||"RUIDEX"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
+  return {asunto, cuerpo};
+}
+function nombrePDF(a){ return `Cuidados ${procName(a.tipo)} - ${pacName(S.pac[a.pacId])} - ${a.fecha.slice(0,10)}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]/g, "") + ".pdf"; }
+async function descargar(blob, nombre){ const u = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); const l = document.createElement("a"); l.href = u; l.download = nombre; document.body.appendChild(l); l.click(); l.remove(); }
+async function enviarPDF(a, btn){
+  const p = S.pac[a.pacId];
+  if (!p.email) return modal2("Aviso", `<p>Este paciente no tiene correo registrado. Agrégalo en la pestaña Datos del paciente.</p>`);
+  if (p.aut?.correo?.estado !== "Otorgada") return modal2("Aviso", `<p>Falta la autorización de contacto por correo (pestaña Autorizaciones del paciente). El correo menciona el procedimiento, que es un dato de salud.</p>`);
+  const txt = btn?.textContent; if (btn){ btn.disabled = true; btn.textContent = "Generando PDF…"; }
+  let file;
+  try { const blob = await pdfHoja(a); file = new File([blob], nombrePDF(a), {type:"application/pdf"}); }
+  catch (e) { if (btn){ btn.disabled = false; btn.textContent = txt; } return modal2("No se pudo generar el PDF", `<p>${esc(e.message||String(e))}</p><p class="small muted">Usa "Otras opciones" para imprimirlo o enviarlo como texto.</p>`); }
+  finally { if (btn && file){ btn.disabled = false; btn.textContent = txt; } }
+  const {asunto, cuerpo} = correoPDF(a);
+  try { await navigator.clipboard.writeText(p.email); } catch {}
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:asunto, text:cuerpo}); await registrarEnvio(a, "PDF adjunto"); toast(`PDF listo para enviar. El correo del paciente (${p.email}) está copiado: pégalo en "Para".`); return; }
+    catch (e) { if (e.name === "AbortError") return; }
+  }
+  await descargar(file, file.name); await registrarEnvio(a, "PDF descargado + correo");
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  const mailto = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  modal2(`Enviar PDF a ${pacName(p)}`, `<p>El PDF <b>${esc(file.name)}</b> quedó en tu carpeta de Descargas.</p>
+    <p>Abre el correo (ya lleva destinatario, asunto y mensaje) y <b>arrastra el PDF</b> al mensaje antes de enviarlo.</p>
+    <div class="row" style="margin:10px 0"><a class="btn pri" id="pGmail" href="${gmail}" target="_blank" rel="noopener">Abrir en Gmail</a><a class="btn" id="pMailto" href="${mailto}" target="_blank" rel="noopener">Abrir en mi programa de correo</a></div>
+    <p class="small muted">Para: ${esc(p.email)} · Asunto: ${esc(asunto)}</p>`);
+}
+function correoCuidados(a){
+  const p = S.pac[a.pacId], c = cfg();
+  const asunto = `${c.clinicaNombre||"RUIDEX"} · Cuidados e información después de tu procedimiento`;
+  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe compartimos los cuidados y la información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}.\n\nCUIDADOS POSTERIORES\n${cuidadosLista(a).map((x,i) => `${i+1}. ${x.replace(/^\d+\.\s*/,"")}`).join("\n")}${riesgosTexto(a.tipo)}\n\nSIGNOS DE ALARMA\nSi presentas alguno, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : ""}:\n${alarmaLista(a.tipo).map(x => "- " + x).join("\n")}\n\n${c.urgencias||URGENCIAS_TXT}\n${a.ctrlFecha ? `\nTu próximo control: ${fmtDate(a.ctrlFecha)}.\n` : ""}\n${CONFIRMA_TXT}\n\nUn saludo,\n${a.firmadaPor?.nombre || USER.nombre}\n${c.clinicaNombre||"RUIDEX"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
+  return {asunto, cuerpo};
+}
+const enviosDe = atenId => Object.values(S.env).filter(e => e.atenId === atenId).sort((x,y) => y.enviadoEn.localeCompare(x.enviadoEn));
+async function registrarEnvio(a, via){
+  const p = S.pac[a.pacId];
+  const prev = enviosDe(a.id).find(e => !e.confirmadoEn && e.enviadoEn.slice(0,10) === today());
+  if (prev){ prev.via = via; await save("env", prev); }
+  else await save("env", {atenId:a.id, pacId:a.pacId, email:p.email, enviadoEn:nowISO(), via, confirmadoEn:""});
+  await audit("cuidados_correo", `Correo abierto (${via}) para ${p.email}`, a.pacId);
+}
+function modal2(title, html){ $("#dlg2Title").textContent = title; $("#dlg2Body").innerHTML = html; const d = $("#dlg2"); if (d.open) d.close(); d.showModal(); }
+async function enviarCuidados(a, sobre){
+  const p = S.pac[a.pacId];
+  const aviso = t => sobre ? modal2("Aviso", `<p>${esc(t)}</p>`) : alertBox(t);
+  if (!p.email) return aviso("Este paciente no tiene correo registrado. Agrégalo en la pestaña Datos del paciente.");
+  if (p.aut?.correo?.estado !== "Otorgada") return aviso("Falta la autorización de contacto por correo (pestaña Autorizaciones del paciente). El correo menciona el procedimiento, que es un dato de salud.");
+  const {asunto, cuerpo} = correoCuidados(a);
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(p.email)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+  const largo = encodeURIComponent(cuerpo).length > 1800;
+  const mailto = `mailto:${encodeURIComponent(p.email)}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(largo ? "(Pega aquí el texto que copió la app: Ctrl+V)" : cuerpo)}`;
+  (sobre ? (t, h) => modal2(t, h) : (t, h) => modal(t, h, [{label:"Cerrar"}]))(`Correo para ${pacName(p)}`, `
+    <p class="small">Para: <b>${esc(p.email)}</b> · Asunto: ${esc(asunto)}</p>
+    <div class="row" style="margin:8px 0 10px">
+      <a class="btn pri" id="mGmail" href="${gmail}" target="_blank" rel="noopener">Abrir en Gmail</a>
+      <a class="btn" id="mMailto" href="${mailto}" target="_blank" rel="noopener">Abrir en mi programa de correo</a>
+      <button class="btn" id="mCopy">Copiar texto</button>
+      <button class="btn" id="mPdf">Imprimir hoja membretada</button>
+    </div>
+    <p class="small muted">Para enviar la hoja membretada como PDF adjunto, usa el botón "Enviar PDF".</p>
+    ${largo ? `<p class="small muted">El texto es largo: "Abrir en mi programa de correo" copia el texto completo para que lo pegues (Ctrl+V). Gmail lo recibe completo.</p>` : ""}
+    <textarea id="mTxt" readonly style="min-height:300px;font-size:.85rem">${esc(cuerpo)}</textarea>
+    <p class="small muted">Tú envías el correo desde tu cuenta. El paciente debe responder "RECIBIDO"; cuando llegue, márcalo en la atención o en Seguimiento.</p>`);
+  const copiar = async () => { try { await navigator.clipboard.writeText(cuerpo); toast("Texto copiado"); } catch { $("#mTxt").select(); document.execCommand?.("copy"); toast("Texto seleccionado: cópialo con Ctrl+C"); } };
+  $("#mGmail").onclick = () => { registrarEnvio(a, "Gmail"); };
+  $("#mMailto").onclick = () => { if (largo) copiar(); registrarEnvio(a, "programa de correo"); };
+  $("#mCopy").onclick = async () => { await copiar(); registrarEnvio(a, "texto copiado"); };
+  $("#mPdf").onclick = () => hojaPDF(a);
+}
+async function marcarRecibido(envId){ const e = S.env[envId]; e.confirmadoEn = nowISO(); e.confirmadoPor = USER.nombre; await save("env", e); await audit("cuidados_recibido", `Confirmado por ${e.email}`, e.pacId); toast("Marcado como recibido"); }
+let PRINT_TITLE = null;
+function printHTML(html, o = {}){
+  const pa = $("#printArea"); pa.innerHTML = html; pa.classList.toggle("mbp", !!o.membrete);
+  $("#pgStyle")?.remove();
+  if (o.membrete) document.head.insertAdjacentHTML("beforeend", `<style id="pgStyle">@page{size:A4;margin:0}</style>`);
+  if (o.titulo){ PRINT_TITLE = document.title; document.title = o.titulo; }
+  setTimeout(() => { window.print(); }, 80);
+}
+window.addEventListener("afterprint", () => { const pa = $("#printArea"); pa.innerHTML = ""; pa.classList.remove("mbp"); $("#pgStyle")?.remove(); if (PRINT_TITLE !== null){ document.title = PRINT_TITLE; PRINT_TITLE = null; } });
+
+/* ---------- Fotos ---------- */
+function subFotos(box, p){
+  const fs = (p.fotos||[]).slice().sort((a,b) => (b.fecha||"").localeCompare(a.fecha||""));
+  const okHC = p.aut?.fotoHC?.estado === "Otorgada";
+  box.innerHTML = `${!okHC ? `<div class="banner warn">No hay autorización de fotografías para la historia clínica registrada (pestaña Autorizaciones).</div>`:""}
+    <div class="card"><div class="grid">
+      <label class="f">Fecha<input type="date" id="fFecha" value="${today()}"></label>
+      <label class="f">Momento<select id="fMom"><option>Antes</option><option>Inmediato</option><option>Control</option><option>Otro</option></select></label>
+      <label class="f">Descripción<input type="text" id="fDesc" placeholder="Ej.: frontal en reposo"></label>
+      <label class="f">Archivo(s)<input type="file" id="fFile" accept="image/*" multiple></label>
+    </div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" id="fUp">Subir</button></div></div>
+    <div class="photos" id="fGrid">${fs.map(f => `<figure data-id="${f.id}"><img alt="" data-ph="${f.id}"><figcaption>${fmtDate(f.fecha)} · ${esc(f.momento||"")}<br>${esc(f.desc||"")}</figcaption></figure>`).join("") || `<p class="muted">Sin fotos.</p>`}</div>`;
+  fs.forEach(async f => { const o = await loadPhoto(f.id); const img = $(`img[data-ph="${f.id}"]`, box); if (o && img) img.src = o.dataURL; });
+  $("#fUp").onclick = async () => {
+    const files = [...$("#fFile").files]; if (!files.length) return toast("Elige una imagen");
+    $("#fUp").disabled = true;
+    for (const file of files){ const data = await compressImage(file); await savePhoto(p.id, data, {fecha:$("#fFecha").value, momento:$("#fMom").value, desc:$("#fDesc").value.trim()}); }
+    await audit("fotos_subir", `${files.length} foto(s)`, p.id); toast("Fotos guardadas"); go("paciente", {pacId:p.id, sub:"fotos"});
+  };
+  $("#fGrid").onclick = e => { const img = e.target.closest("img"); if (img?.src){ $("#imgBig").src = img.src; $("#imgDlg").showModal(); audit("foto_ver", "", p.id); } };
+}
+
+/* =====================================================================
+   SEGUIMIENTO
+   ===================================================================== */
+function viewSeguimiento(v){
+  const t = today();
+  const list = Object.values(S.ctrl).filter(c => !c.hecho).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const hechos = Object.values(S.ctrl).filter(c => c.hecho).sort((a,b) => b.fecha.localeCompare(a.fecha)).slice(0,20);
+  const row = c => { const p = S.pac[c.pacId]; const venc = c.fecha < t; const w = p?.tel ? waLink(p.tel, fillTpl(cfg().waControl, {nombre:(p.nombres||"").split(" ")[0], motivo:(c.motivo||"").replace(/^control de /i,"")})) : "";
+    return `<tr><td>${fmtDate(c.fecha)} ${venc ? `<span class="pill" style="color:var(--bad)">vencido</span>` : c.fecha === t ? `<span class="pill" style="color:var(--warn)">hoy</span>`:""}</td>
+    <td><a href="#" data-pac="${c.pacId}">${esc(pacName(p))}</a></td><td>${esc(c.motivo||"")}</td>
+    <td class="row">${w ? `<a class="btn sm" target="_blank" rel="noopener" href="${w}">WhatsApp</a>`:""}<button class="btn sm" data-ag="${c.id}">Agendar</button>${c.hecho ? "" : `<button class="btn sm" data-ok="${c.id}">Hecho</button>`}</td></tr>`; };
+  const sinReporte = isMed() ? Object.values(S.aten).filter(a => a.estado === "cerrada" && a.eventosAdv && !/^ningun[oa]?\.?$/i.test(a.eventosAdv.trim()) && !a.invima?.reportado && !a.invimaPost?.reportado) : [];
+  v.insertAdjacentHTML("beforeend", `
+    ${sinReporte.length ? `<div class="banner bad"><b>Eventos adversos sin reportar al INVIMA:</b> ${sinReporte.map(a => `<a href="#" data-pac="${a.pacId}">${esc(pacName(S.pac[a.pacId]))} (${fmtDT(a.fecha)})</a>`).join(", ")}. Repórtalos en VigiFlow y registra el reporte con una nota aclaratoria.</div>` : ""}
+    ${(() => { const pend = Object.values(S.env).filter(e => !e.confirmadoEn).sort((x,y) => x.enviadoEn.localeCompare(y.enviadoEn)); return pend.length ? `<h2>Correos de cuidados sin confirmar</h2><div class="card"><table><thead><tr><th>Abierto</th><th>Paciente</th><th>Correo</th><th></th></tr></thead><tbody>${pend.map(e => `<tr><td>${fmtDT(e.enviadoEn)}</td><td><a href="#" data-pac="${e.pacId}">${esc(pacName(S.pac[e.pacId]))}</a></td><td>${esc(e.email)}</td><td><button class="btn sm" data-recibido="${e.id}">Marcar recibido</button></td></tr>`).join("")}</tbody></table></div>` : ""; })()}
+    <div class="row spread" style="margin-bottom:10px"><h2 style="margin:0">Controles pendientes</h2><button class="btn" id="sNew">+ Control manual</button></div>
+    <div class="card"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Motivo</th><th></th></tr></thead><tbody>${list.map(row).join("") || `<tr><td colspan="4" class="muted">No hay controles pendientes.</td></tr>`}</tbody></table></div>
+    <p class="small muted">Los controles se crean solos al cerrar una atención con "Próximo control". Los días por defecto de cada procedimiento se ajustan en Ajustes (debe validarlos la médica).</p>
+    ${hechos.length ? `<h3>Últimos realizados</h3><div class="card"><table><tbody>${hechos.map(row).join("")}</tbody></table></div>` : ""}`);
+  v.onclick = async e => {
+    const tg = e.target;
+    if (tg.dataset.pac){ e.preventDefault(); go("paciente", {pacId:tg.dataset.pac, sub:"datos"}); }
+    else if (tg.dataset.ok){ const c = S.ctrl[tg.dataset.ok]; c.hecho = true; c.hechoEn = nowISO(); await save("ctrl", c); await audit("control_hecho", c.motivo, c.pacId); go("seguimiento"); }
+    else if (tg.dataset.ag){ const c = S.ctrl[tg.dataset.ag]; citaForm({pacId:c.pacId, fecha:c.fecha < t ? t : c.fecha, proc:"control", nota:c.motivo}); }
+  };
+  $("#sNew").onclick = () => {
+    modal("Control manual", `<div class="grid">${pacPicker()}<label class="f">Fecha<input type="date" id="mF" value="${ctrlDesde(t,15)}"></label><label class="f">Motivo<input type="text" id="mM" placeholder="Ej.: retoque de toxina"></label></div>`, [
+      {label:"Cancelar"}, {label:"Guardar", cls:"pri", onClick: async () => { const pacId = await resolvePicker(); if (!pacId) return false; await save("ctrl", {pacId, fecha:$("#mF").value, motivo:$("#mM").value.trim()||"Control", hecho:false}); await audit("control_crear", $("#mM").value, pacId); go("seguimiento"); }}]);
+    wirePacPicker();
+  };
+}
+
+/* =====================================================================
+   CAJA (registro interno de pagos; NO es factura electrónica)
+   ===================================================================== */
+const MEDIOS = ["Efectivo","Transferencia","Nequi","Daviplata","Tarjeta débito","Tarjeta crédito","Otro"];
+function viewCaja(v){
+  const mes = VIEW.mes || today().slice(0,7);
+  const pagos = Object.values(S.pago).filter(x => x.fecha.startsWith(mes)).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  const total = pagos.reduce((s,x) => s + (Number(x.valor)||0), 0);
+  const porMedio = {}; pagos.forEach(x => porMedio[x.medio] = (porMedio[x.medio]||0) + (Number(x.valor)||0));
+  const sinFactura = pagos.filter(x => !x.factura).length;
+  v.insertAdjacentHTML("beforeend", `
+    <div class="banner info">Registro interno de pagos. <b>No reemplaza la factura electrónica de la DIAN</b>: anota aquí el número de la factura que emitas en tu sistema de facturación.</div>
+    <div class="row spread" style="margin-bottom:10px"><div class="row"><label class="f">Mes<input type="month" id="cMes" value="${mes}"></label></div>
+    <div class="row"><button class="btn" id="cCsv">Exportar CSV</button><button class="btn pri" id="cNew">+ Registrar pago</button></div></div>
+    <div class="card row" style="gap:28px"><div><div class="small muted">Total del mes</div><div style="font-size:1.4rem;font-weight:700">${money(total)}</div></div>
+      ${Object.entries(porMedio).map(([m,s]) => `<div><div class="small muted">${esc(m)}</div><div style="font-weight:600">${money(s)}</div></div>`).join("")}
+      ${sinFactura ? `<div><div class="small muted">Pagos sin número de factura</div><div style="font-weight:600;color:var(--bad)">${sinFactura}</div></div>` : ""}</div>
+    <div class="card"><table><thead><tr><th>Fecha</th><th>Paciente</th><th>Concepto</th><th>Medio</th><th>Factura</th><th style="text-align:right">Valor</th></tr></thead><tbody>
+    ${pagos.map(x => `<tr class="click" data-id="${x.id}"><td>${fmtDate(x.fecha)}</td><td>${esc(pacName(S.pac[x.pacId]))}</td><td>${esc(x.concepto)}</td><td>${esc(x.medio)}</td><td>${x.factura ? esc(x.factura) : `<span style="color:var(--bad)">pendiente</span>`}</td><td style="text-align:right">${money(x.valor)}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">Sin pagos este mes.</td></tr>`}
+    </tbody></table></div>`);
+  $("#cMes").onchange = e => go("caja", {mes:e.target.value});
+  $("#cNew").onclick = () => pagoForm({fecha:today()});
+  $("#cCsv").onclick = () => { const rows = [["fecha","paciente","documento","concepto","medio","factura","valor"], ...pagos.map(x => { const p = S.pac[x.pacId]; return [x.fecha, pacName(p), p?.docNum||"", x.concepto, x.medio, x.factura||"", x.valor]; })];
+    download(`ruidex-caja-${mes}.csv`, "﻿" + rows.map(r => r.map(c => `"${String(c??"").replace(/"/g,'""')}"`).join(";")).join("\n"), "text/csv"); audit("caja_exportar", mes); };
+  v.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) pagoForm(S.pago[tr.dataset.id]); };
+}
+function subPagos(box, p){
+  const ps = Object.values(S.pago).filter(x => x.pacId === p.id).sort((a,b) => b.fecha.localeCompare(a.fecha));
+  box.innerHTML = `<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn pri" id="ppNewPago">+ Registrar pago</button></div><div class="card"><table><thead><tr><th>Fecha</th><th>Concepto</th><th>Medio</th><th>Factura</th><th style="text-align:right">Valor</th></tr></thead><tbody>
+  ${ps.map(x => `<tr class="click" data-id="${x.id}"><td>${fmtDate(x.fecha)}</td><td>${esc(x.concepto)}</td><td>${esc(x.medio)}</td><td>${esc(x.factura||"pendiente")}</td><td style="text-align:right">${money(x.valor)}</td></tr>`).join("") || `<tr><td colspan="5" class="muted">Sin pagos.</td></tr>`}</tbody></table></div>`;
+  $("#ppNewPago").onclick = () => pagoForm({pacId:p.id, fecha:today()}, () => go("paciente", {pacId:p.id, sub:"pagos"}));
+  box.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) pagoForm(S.pago[tr.dataset.id], () => go("paciente", {pacId:p.id, sub:"pagos"})); };
+}
+function pagoForm(x, after){
+  const isNew = !x.id;
+  modal(isNew ? "Registrar pago" : "Editar pago", `<div class="grid">
+    ${pacPicker(x.pacId)}
+    <label class="f">Fecha<input type="date" id="gF" value="${x.fecha||today()}"></label>
+    <label class="f">Concepto<input type="text" id="gC" value="${esc(x.concepto||"")}" list="gProcs"><datalist id="gProcs">${(cfg().procs||[]).map(p => `<option value="${esc(p.nombre)}">`).join("")}</datalist></label>
+    <label class="f">Valor (COP)<input type="number" id="gV" value="${x.valor||""}" min="0" step="1000"></label>
+    <label class="f">Medio de pago<select id="gM">${MEDIOS.map(m => `<option ${m===x.medio?"selected":""}>${m}</option>`).join("")}</select></label>
+    <label class="f">N.º factura electrónica<input type="text" id="gFa" value="${esc(x.factura||"")}" placeholder="Ej.: FE-0001"></label>
+    <label class="f wide">Nota<input type="text" id="gN" value="${esc(x.nota||"")}"></label>
+  </div><p id="gErr" class="small" style="color:var(--bad)"></p>`, [
+    ...(isNew ? [] : [{label:"Eliminar", cls:"bad", onClick: async () => { if (!(await confirmBox("Eliminar pago", "¿Eliminar este registro de pago?", "Eliminar"))) return; delete S.pago[x.id]; await recDel(`pago:${x.id}`); await audit("pago_eliminar", `${x.fecha} ${money(x.valor)}`, x.pacId); (after || (() => go("caja")))(); }}]),
+    {label:"Cancelar"},
+    {label:"Guardar", cls:"pri", onClick: async () => {
+      const pacId = await resolvePicker(); if (!pacId){ $("#gErr").textContent = "Elige el paciente."; return false; }
+      const valor = Number($("#gV").value); if (!(valor > 0)){ $("#gErr").textContent = "Escribe el valor."; return false; }
+      Object.assign(x, {pacId, fecha:$("#gF").value, concepto:$("#gC").value.trim(), valor, medio:$("#gM").value, factura:$("#gFa").value.trim(), nota:$("#gN").value.trim()});
+      await save("pago", x); await audit(isNew ? "pago_crear" : "pago_editar", `${x.fecha} ${money(valor)}`, pacId); (after || (() => go("caja")))();
+    }}]);
+  wirePacPicker();
+}
+
+/* =====================================================================
+   AJUSTES: usuarios, procedimientos, mensajes, respaldo, auditoría
+   ===================================================================== */
+function viewAjustes(v){
+  const c = cfg();
+  v.insertAdjacentHTML("beforeend", `
+  <div class="card"><h3>Respaldo</h3>
+    <p class="small">El respaldo es un archivo cifrado: se abre solo con la contraseña de un usuario. Guárdalo en una memoria USB o en una carpeta de tu nube. Último respaldo: <b>${META.lastBackup ? fmtDT(META.lastBackup) : "nunca"}</b>.</p>
+    <div class="row"><button class="btn pri" id="bExp">Descargar respaldo</button><button class="btn" id="bImp">Restaurar respaldo…</button></div></div>
+
+  <div class="card"><h3>Usuarios</h3>
+    <table><thead><tr><th>Nombre</th><th>Rol</th><th>Registro</th><th>Estado</th><th></th></tr></thead><tbody>
+    ${META.users.map(u => `<tr><td>${esc(u.nombre)}${u.id===USER.id?" (tú)":""}</td><td>${u.role==="medico"?"Médico":"Administrativo"}</td><td>${esc(u.registro||"")}</td><td>${u.activo===false?"Inactivo":"Activo"}</td>
+      <td>${u.id!==USER.id ? `<button class="btn sm" data-tog="${u.id}">${u.activo===false?"Activar":"Desactivar"}</button>` : ""}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="row" style="margin-top:10px"><button class="btn" id="uNew">+ Agregar usuario</button><button class="btn" id="uPw">Cambiar mi contraseña</button></div>
+    <p class="small muted">El rol administrativo no ve historia clínica, antecedentes ni fotos.</p></div>
+
+  <div class="card"><h3>Datos de la clínica y membrete de la hoja de cuidados</h3><div class="grid">
+    <label class="f">Nombre<input type="text" id="kN" value="${esc(c.clinicaNombre||"")}"></label>
+    <label class="f">Teléfono de contacto para pacientes<input type="tel" id="kT" value="${esc(c.clinicaTel||"")}"></label>
+    <label class="f">Correo<input type="email" id="kE" value="${esc(c.clinicaEmail||"")}"></label>
+    <label class="f">Dirección<input type="text" id="kD" value="${esc(c.clinicaDir||"")}" placeholder="Ej.: Calle 00 # 00-00, consultorio 000"></label>
+    <label class="f">Ciudad<input type="text" id="kC" value="${esc(c.clinicaCiudad ?? "Santa Marta, Colombia")}"></label>
+    <label class="f">Instagram o página web<input type="text" id="kI" value="${esc(c.clinicaIG||"")}" placeholder="Ej.: @ruidex"></label>
+    <label class="f">NIT<input type="text" id="kNit" value="${esc(c.clinicaNit||"")}"></label>
+    <div class="f wide"><span>Logo del membrete (PNG o JPG; si no hay, se usa el monograma R)</span>
+      <div class="row" style="align-items:center;margin-top:4px"><div id="kLogoPrev" style="width:120px;height:56px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;background:#fff;padding:4px">${c.logo ? `<img src="${c.logo}" style="max-width:100%;max-height:100%">` : `<div style="width:44px;height:44px">${MB_SVG}</div>`}</div>
+      <input type="file" id="kLogo" accept="image/png,image/jpeg,image/webp" style="max-width:260px"><button class="btn sm" id="kLogoX">Quitar logo</button></div></div>
+    <label class="f wide">Signos de alarma para todos los procedimientos (uno por línea)<textarea id="kA" style="min-height:110px">${esc(c.alarmaGeneral||"")}</textarea></label>
+    <label class="f wide">Aviso de urgencias<textarea id="kU">${esc(c.urgencias||"")}</textarea></label>
+  </div><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn pri" id="kSave">Guardar</button></div></div>
+
+  <div class="card"><h3>Procedimientos y controles</h3>
+    <p class="small muted">Días hasta el control sugerido después de cada procedimiento. Si cae en domingo o festivo, la app lo pasa al siguiente día hábil.</p>
+    <table><thead><tr><th>Nombre</th><th>Control (días)</th><th>Precio de referencia</th><th></th></tr></thead><tbody id="prBody">
+    ${(c.procs||[]).map((p,i) => `<tr><td><input type="text" data-i="${i}" data-f="nombre" value="${esc(p.nombre)}"></td><td><input type="number" data-i="${i}" data-f="control" value="${p.control||0}" min="0" style="width:90px"></td><td><input type="number" data-i="${i}" data-f="precio" value="${p.precio||0}" min="0" step="1000"></td><td class="row"><button class="btn sm" data-cui="${i}">Cuidados, riesgos y alarma${p.cuidados||p.alarma||p.riesgos ? " ✓" : ""}</button>${["valoracion","control"].includes(p.id) ? "" : `<button class="btn sm bad" data-rmp="${i}">Quitar</button>`}</td></tr>`).join("")}
+    </tbody></table>
+    <div class="row" style="margin-top:8px"><button class="btn" id="prAdd">+ Procedimiento</button><button class="btn pri" id="prSave">Guardar procedimientos</button></div></div>
+
+  <div class="card"><h3>Mensajes de WhatsApp</h3>
+    <p class="small muted">Se abren en WhatsApp para que tú los envíes. Variables: {nombre}, {fecha}, {hora}, {motivo}.</p>
+    <label class="f">Confirmación de cita<textarea id="wC">${esc(c.waConfirm||"")}</textarea></label>
+    <label class="f" style="margin-top:8px">Recordatorio de control<textarea id="wK">${esc(c.waControl||"")}</textarea></label>
+    <div class="row" style="margin-top:8px"><label class="f">Bloqueo automático (minutos)<input type="number" id="wL" value="${c.autolock||10}" min="1" max="60" style="width:120px"></label></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn pri" id="wSave">Guardar</button></div></div>
+
+  <div class="card"><h3>Registro de auditoría</h3><p class="small muted">Quién hizo qué y cuándo. No se puede editar desde la app.</p>
+    <div style="max-height:320px;overflow:auto"><table><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Detalle</th><th>Paciente</th></tr></thead><tbody>
+    ${Object.values(S.aud).sort((a,b) => b.ts.localeCompare(a.ts)).slice(0,300).map(a => `<tr><td class="small">${fmtDT(a.ts)}</td><td class="small">${esc(a.user)}</td><td class="small">${esc(a.accion)}</td><td class="small">${esc(a.detalle||"")}</td><td class="small">${a.pacId ? esc(pacName(S.pac[a.pacId])) : ""}</td></tr>`).join("")}
+    </tbody></table></div></div>
+  <p class="small muted">RUIDEX agenda v${APP_VERSION}</p>`);
+
+  $("#bExp").onclick = exportBackup; $("#bImp").onclick = () => importBackup(false);
+  $("#uNew").onclick = userForm; $("#uPw").onclick = changePw;
+  v.onclick = async e => {
+    if (e.target.dataset.tog){ const u = META.users.find(x => x.id === e.target.dataset.tog); u.activo = u.activo === false; await metaPut("config", META); await audit("usuario_estado", `${u.nombre}: ${u.activo?"activo":"inactivo"}`); go("ajustes"); }
+    if (e.target.dataset.cui !== undefined){ const pr = c.procs[Number(e.target.dataset.cui)];
+      modal(`Cuidados y alarma · ${pr.nombre}`, `<label class="f">Cuidados posteriores (se cargan en cada atención de este procedimiento)<textarea id="pcC" style="min-height:260px">${esc(pr.cuidados||"")}</textarea></label><label class="f" style="margin-top:8px">Signos de alarma propios de este procedimiento (se suman a los generales; uno por línea)<textarea id="pcA" style="min-height:90px">${esc(pr.alarma||"")}</textarea></label><label class="f" style="margin-top:8px">Posibles efectos y complicaciones (líneas con "## " son títulos, con "> " notas; las demás, ítems)<textarea id="pcR" style="min-height:220px">${esc(pr.riesgos||"")}</textarea></label>`,
+        [{label:"Cancelar"}, {label:"Guardar", cls:"pri", onClick: async () => { pr.cuidados = $("#pcC").value.trim(); pr.alarma = $("#pcA").value.trim(); pr.riesgos = $("#pcR").value.trim(); await save("cfg", c); await audit("cuidados_editar", pr.nombre); go("ajustes"); }}]); }
+    if (e.target.dataset.rmp !== undefined){ c.procs.splice(Number(e.target.dataset.rmp),1); await save("cfg", c); go("ajustes"); }
+  };
+  $("#prAdd").onclick = async () => { c.procs.push({id:uid().slice(0,8), nombre:"Nuevo procedimiento", control:0, precio:0}); await save("cfg", c); go("ajustes"); };
+  $("#prSave").onclick = async () => { $$("#prBody [data-i]").forEach(el => { const p = c.procs[el.dataset.i]; p[el.dataset.f] = el.type === "number" ? Number(el.value) : el.value.trim(); }); await save("cfg", c); await audit("procedimientos_editar", ""); toast("Guardado"); };
+  $("#kLogo").onchange = async e => { const file = e.target.files[0]; if (!file) return;
+    const url = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = ko; r.readAsDataURL(file); });
+    const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+    const k = Math.min(1, 700 / img.width, 300 / img.height); const cv = document.createElement("canvas"); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); c.logo = cv.toDataURL("image/png");
+    await save("cfg", c); await audit("clinica_logo", "Logo actualizado"); toast("Logo guardado"); go("ajustes"); };
+  $("#kLogoX").onclick = async () => { delete c.logo; await save("cfg", c); await audit("clinica_logo", "Logo quitado"); toast("Logo quitado"); go("ajustes"); };
+  $("#kSave").onclick = async () => { c.clinicaNombre = $("#kN").value.trim(); c.clinicaTel = $("#kT").value.trim(); c.clinicaEmail = $("#kE").value.trim(); c.clinicaDir = $("#kD").value.trim(); c.clinicaCiudad = $("#kC").value.trim(); c.clinicaIG = $("#kI").value.trim(); c.clinicaNit = $("#kNit").value.trim(); c.alarmaGeneral = $("#kA").value.trim(); c.urgencias = $("#kU").value.trim(); await save("cfg", c); await audit("clinica_editar", ""); toast("Guardado"); };
+  $("#wSave").onclick = async () => { c.waConfirm = $("#wC").value; c.waControl = $("#wK").value; c.autolock = Math.max(1, Number($("#wL").value)||10); await save("cfg", c); bumpIdle(); toast("Guardado"); };
+}
+function userForm(){
+  modal("Agregar usuario", `<div class="grid" style="grid-template-columns:1fr">
+    <label class="f">Nombre<input type="text" id="nuN"></label>
+    <label class="f">Rol<select id="nuR"><option value="admin">Administrativo</option><option value="medico">Médico</option></select></label>
+    <label class="f">Registro profesional (si es médico)<input type="text" id="nuG"></label>
+    <label class="f">Contraseña inicial (mín. 10)<input type="password" id="nuP" autocomplete="new-password"></label>
+  </div><p class="small muted">Entrégale la contraseña en persona y pídele que la cambie al entrar.</p><p id="nuE" class="small" style="color:var(--bad)"></p>`, [
+    {label:"Cancelar"}, {label:"Crear", cls:"pri", onClick: async () => {
+      const n = $("#nuN").value.trim(), pw = $("#nuP").value; if (!n || pw.length < 10){ $("#nuE").textContent = "Nombre y contraseña de al menos 10 caracteres."; return false; }
+      const u = {id:uid(), nombre:n, role:$("#nuR").value, registro:$("#nuG").value.trim(), activo:true, ...(await wrapDEK(RAW_DEK, pw))};
+      META.users.push(u); await metaPut("config", META); await audit("usuario_crear", `${n} (${u.role})`); go("ajustes");
+    }}]);
+}
+function changePw(){
+  modal("Cambiar mi contraseña", `<div class="grid" style="grid-template-columns:1fr"><label class="f">Contraseña actual<input type="password" id="cp0"></label><label class="f">Nueva (mín. 10)<input type="password" id="cp1" autocomplete="new-password"></label><label class="f">Repetir nueva<input type="password" id="cp2" autocomplete="new-password"></label></div><p id="cpE" class="small" style="color:var(--bad)"></p>`, [
+    {label:"Cancelar"}, {label:"Cambiar", cls:"pri", onClick: async () => {
+      try { await unwrapDEK(USER, $("#cp0").value); } catch { $("#cpE").textContent = "La contraseña actual no es correcta."; return false; }
+      const n = $("#cp1").value; if (n.length < 10 || n !== $("#cp2").value){ $("#cpE").textContent = "La nueva debe tener 10+ caracteres y coincidir."; return false; }
+      Object.assign(USER, await wrapDEK(RAW_DEK, n)); const i = META.users.findIndex(u => u.id === USER.id); META.users[i] = USER; await metaPut("config", META); await audit("usuario_cambiar_clave", USER.nombre); toast("Contraseña cambiada");
+    }}]);
+}
+
+/* ---------- respaldo ---------- */
+function download(name, content, type){ const b = new Blob([content], {type}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+async function exportBackup(){
+  const recs = await recsAll();
+  const now = new Date();
+  META.lastBackup = now.toISOString(); await metaPut("config", META);
+  const out = {app:"ruidex-agenda", version:APP_VERSION, exported:META.lastBackup, meta:META, recs};
+  download(`ruidex-respaldo-${ymd(now)}-${pad(now.getHours())}${pad(now.getMinutes())}.ruidex`, JSON.stringify(out), "application/octet-stream");
+  await audit("respaldo_exportar", `${recs.length} registros`);
+  toast("Respaldo descargado"); if (VIEW.name) go(VIEW.name);
+}
+function importBackup(fromSetup){
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".ruidex,application/json";
+  inp.onchange = async () => {
+    const f = inp.files[0]; if (!f) return;
+    let data; try { data = JSON.parse(await f.text()); } catch { return alertBox("No se pudo leer el archivo."); }
+    if (data.app !== "ruidex-agenda" || !data.meta || !Array.isArray(data.recs)) return alertBox("El archivo no es un respaldo de RUIDEX.");
+    const msg = `El respaldo es del ${fmtDT(data.exported)} y trae ${data.recs.length} registros. <b>Reemplazará todos los datos de este equipo.</b>`;
+    const ok = fromSetup ? true : await confirmBox("Restaurar respaldo", msg, "Reemplazar datos");
+    if (!ok) return;
+    await tx("recs","readwrite", s => { s.clear(); data.recs.forEach(r => s.put(r)); });
+    META = data.meta; await metaPut("config", META);
+    lockApp("Respaldo restaurado. Entra con tu usuario y contraseña del respaldo.");
+  };
+  inp.click();
+}
+function alertBox(t){ modal("Aviso", `<p>${esc(t)}</p>`, [{label:"Aceptar", cls:"pri"}]); }
+
+const DEMO_VER = 3;
+/* =====================================================================
+   MODO DEMO: datos ficticios precargados. Base separada de la real.
+   ===================================================================== */
+const DEMO_USERS = [
+  {nombre:"Dra. Adriana Ruiz (demo)", role:"medico", registro:"DEMO-0000", pw:"demo-adriana"},
+  {nombre:"Luis (demo)", role:"admin", registro:"", pw:"demo-luis"},
+];
+const GUIA = [
+  ["Agenda", "Revisa las citas de hoy y de la semana. Crea una cita nueva, edítala y prueba cruzarla con otra a la misma hora."],
+  ["Agenda", "Pulsa 'Confirmar por WhatsApp' (abre WhatsApp con el mensaje; no lo envíes a pacientes ficticios)."],
+  ["Paciente", "Abre a Camila Rojas y revisa la ficha: ¿faltan datos de identificación o antecedentes que tú pedirías?"],
+  ["Historia clínica", "Desde la agenda, en la cita de hoy, pulsa 'Registrar atención' y llénala como lo harías en consulta real."],
+  ["Historia clínica", "Intenta cerrar la atención sin consentimiento o sin lote: debe bloquearlo. ¿Te parecen bien esas reglas?"],
+  ["Historia clínica", "Cierra y firma. Luego agrega una nota aclaratoria e imprime o guarda en PDF. ¿El formato impreso te sirve para archivar?"],
+  ["Historia clínica", "Revisa los campos de la atención (motivo, examen, diagnóstico, plan, productos, técnica). ¿Qué agregarías o quitarías para toxina, ácido hialurónico y bioestimuladores?"],
+  ["Fotos", "Sube una foto cualquiera (no de pacientes reales) a un paciente y mírala en grande."],
+  ["Cuidados", "Registra una atención de toxina: los 14 cuidados de Adriana se cargan solos en 'Indicaciones y cuidados'."],
+  ["Hoja de cuidados", "Abre la atención cerrada de Valeria Gómez y pulsa 'Enviar PDF' y 'Otras opciones' (el correo es ficticio, no lo envíes). Revisa que salgan cuidados, efectos y complicaciones, y signos de alarma; luego 'Marcar recibido'."],
+  ["Seguimiento", "Revisa los controles pendientes. Si un control cae en domingo o festivo, la app lo pasa al siguiente día hábil. Los días por procedimiento y los cuidados se cambian en Ajustes."],
+  ["Caja", "Registra un pago y revisa el total del mes."],
+  ["Roles", "Bloquea y entra como 'Luis (demo)': confirma que él no ve historia clínica, antecedentes ni fotos."],
+];
+async function seedDemo(){
+  const raw = crypto.getRandomValues(new Uint8Array(32)).buffer;
+  const users = [];
+  for (const u of DEMO_USERS){ users.push({id:uid(), nombre:u.nombre, role:u.role, registro:u.registro, activo:true, ...(await wrapDEK(raw, u.pw))}); }
+  META = {version:APP_VERSION, created:nowISO(), users, lastBackup:nowISO(), demo:true, demoVer:DEMO_VER};
+  await metaPut("config", META);
+  await setDEK(raw); USER = users[0]; await loadAll();
+  const t = today();
+  const P = {};
+  const pacs = [
+    ["camila","Camila","Rojas Pérez","CC","1000000001","1991-03-14","Femenino","Soltero(a)","Diseñadora","3000000001","Santa Marta","Instagram",{alergias:"Niega",medicamentos:"Anticonceptivo oral",patologicos:"Niega",quirurgicos:"Ninguno",ginecoobst:"G0. No embarazo ni lactancia",otrosAnt:"No fuma"}],
+    ["valeria","Valeria","Gómez Díaz","CC","1000000002","1985-11-02","Femenino","Casado(a)","Abogada","3000000002","Santa Marta","Referido",{alergias:"Penicilina",medicamentos:"Ninguno",patologicos:"Hipotiroidismo controlado",quirurgicos:"Toxina hace 1 año en otra clínica",ginecoobst:"G2P2. No lactancia",otrosAnt:"Herpes labial ocasional"}],
+    ["andres","Andrés","Martínez León","CC","1000000003","1979-07-21","Masculino","Unión libre","Comerciante","3000000003","Ciénaga","Instagram",{alergias:"Niega",medicamentos:"Losartán 50 mg",patologicos:"HTA",quirurgicos:"Ninguno",ginecoobst:"No aplica",otrosAnt:"Exfumador"}],
+    ["laura","Laura","Castro Mejía","CC","1000000004","1996-01-30","Femenino","Soltero(a)","Estudiante","3000000004","Santa Marta","TikTok",{alergias:"Niega",medicamentos:"Ninguno",patologicos:"Niega",quirurgicos:"Ninguno",ginecoobst:"G0",otrosAnt:""}],
+    ["sofia","Sofía","Herrera Ruiz","CC","1000000005","1972-09-09","Femenino","Viudo(a)","Docente","3000000005","Barranquilla","Referido",{alergias:"Sulfas",medicamentos:"Calcio",patologicos:"Osteopenia",quirurgicos:"Blefaroplastia 2019",ginecoobst:"Menopausia",otrosAnt:""}],
+  ];
+  for (const [k,nom,ape,dt,dn,nac,sexo,civil,ocup,tel,ciudad,canal,ant] of pacs){
+    const p = await save("pac", {nombres:nom, apellidos:ape, docTipo:dt, docNum:dn, nacimiento:nac, sexo, civil, ocupacion:ocup, tel, ciudad, direccion:"Dirección ficticia", aseguradora:"EPS ficticia", vinculacion:"Contributivo", canal, ant, email:`${dn}@example.com`, incompleto:false,
+      aut:{datos:{estado:"Otorgada",fecha:addDays(t,-20),soporte:"Formato de prueba"}, fotoHC:{estado:"Otorgada",fecha:addDays(t,-20),soporte:"Formato de prueba"}, whatsapp:{estado:"Otorgada",fecha:addDays(t,-20)}, correo:{estado:"Otorgada",fecha:addDays(t,-20)}}});
+    P[k] = p.id;
+  }
+  P.nuevo = (await save("pac", {nombres:"Mariana", apellidos:"Prueba", tel:"3000000006", incompleto:true})).id;
+  const cita = (k, d, h, proc, estado, nota="") => save("cita", {pacId:P[k], fecha:addDays(t,d), hora:h, dur:proc==="valoracion"?30:45, proc, estado, nota});
+  await cita("camila",0,"09:00","toxina","confirmada");
+  await cita("laura",0,"10:30","valoracion","programada","Primera vez, viene por labios");
+  await cita("nuevo",0,"15:00","valoracion","programada","Llegó por Instagram");
+  await cita("andres",1,"11:00","valoracion","programada");
+  await cita("sofia",2,"16:00","bioest","programada","Segunda sesión");
+  await cita("valeria",-15,"10:00","toxina","atendida");
+  await cita("sofia",-35,"16:00","bioest","atendida");
+  // atenciones cerradas
+  const closed = async (k, dOff, tipo, f, apl, ctrlDias, ctrlMot, ctrlHecho) => {
+    const fecha = new Date(parseYMD(addDays(t,dOff)).setHours(10,0)).toISOString();
+    const a = {pacId:P[k], fecha, tipo, citaId:"", estado:"borrador", ant:{...S.pac[P[k]].ant}, apl, consent:{estado:"Firmado", ref:"Formato de prueba v1"}, ctrlFecha:ctrlDesde(addDays(t, dOff), ctrlDias), ctrlMotivo:ctrlMot, ...f};
+    a.id = uid(); a.cre = fecha; a.creBy = USER.id;
+    a.estado = "cerrada"; a.cerradaEn = fecha; a.firmadaPor = {id:USER.id, nombre:USER.nombre, registro:USER.registro};
+    const {addenda, hash, upd, updBy, ...content} = a; a.hash = await sha256(JSON.stringify(content)); a.addenda = [];
+    await save("aten", a);
+    await save("ctrl", {pacId:P[k], fecha:a.ctrlFecha, motivo:ctrlMot, atenId:a.id, hecho:!!ctrlHecho});
+  };
+  await closed("valeria",-15,"toxina",{motivo:"Quiere suavizar líneas de la frente y patas de gallo",enfermedad:"Aplicación previa hace 12 meses con buena respuesta",revision:"Sin hallazgos",examen:"Líneas dinámicas frontales y periorbitarias moderadas. Sin ptosis.",diagnostico:"Arrugas dinámicas del tercio superior (ejemplo)",cie10:"",plan:"Toxina tercio superior. Control a 15 días.",indicaciones:CUIDADOS_TOXINA,complicaciones:"ninguna",eventosAdv:"ninguno",alarmaExplicada:true},
+    [{producto:"Toxina de prueba 100 U",invima:"INVIMA-DEMO-001",lote:"LOTE-DEMO-A1",venc:addDays(t,300),zona:"Frontal y periorbitaria",cantidad:"40 U",tecnica:"Intramuscular, aguja 30G"}],15,"Control de toxina botulínica",false);
+  await closed("sofia",-35,"bioest",{motivo:"Flacidez y pérdida de volumen en mejillas",enfermedad:"Primera sesión de bioestimulador",revision:"Sin hallazgos",examen:"Pérdida de volumen malar, flacidez leve a moderada",diagnostico:"Envejecimiento facial (ejemplo)",cie10:"",plan:"Bioestimulador en 2 sesiones",indicaciones:"Masaje según protocolo, evitar sol",complicaciones:"Hematoma pequeño en malar izquierdo",eventosAdv:"ninguno",alarmaExplicada:true},
+    [{producto:"Bioestimulador de prueba",invima:"INVIMA-DEMO-002",lote:"LOTE-DEMO-B7",venc:addDays(t,500),zona:"Malar bilateral",cantidad:"1 vial",tecnica:"Cánula 25G, subdérmico"}],30,"Control de bioestimulador",false);
+  // borrador
+  await save("aten", {pacId:P.andres, fecha:new Date(parseYMD(addDays(t,-2)).setHours(17,0)).toISOString(), tipo:"valoracion", estado:"borrador", ant:{...S.pac[P.andres].ant}, apl:[], consent:{estado:"No aplica (solo valoración)"}, motivo:"Valoración de surco nasogeniano", examen:"", diagnostico:"", plan:""});
+  // pagos
+  await save("pago", {pacId:P.valeria, fecha:addDays(t,-15), concepto:"Toxina botulínica", valor:800000, medio:"Transferencia", factura:"FE-DEMO-0001"});
+  await save("pago", {pacId:P.sofia, fecha:addDays(t,-35), concepto:"Bioestimulador", valor:1500000, medio:"Tarjeta crédito", factura:""});
+  await save("pago", {pacId:P.camila, fecha:addDays(t,-3), concepto:"Abono toxina", valor:200000, medio:"Nequi", factura:""});
+  await audit("demo_crear", "Datos ficticios precargados");
+  USER = null; DEK = null; RAW_DEK = null; S = null;
+}
+function demoBar(){
+  if ($("#demoBar")) return;
+  const b = document.createElement("div"); b.id = "demoBar";
+  b.innerHTML = `<b>MODO PRUEBA</b> · datos ficticios · no registres pacientes reales aquí <button class="btn sm" id="dbGuia">Guía de prueba</button> <button class="btn sm" id="dbReset">Reiniciar demo</button>`;
+  document.body.prepend(b);
+  $("#dbGuia").onclick = guiaPrueba;
+  $("#dbReset").onclick = async () => { if (!(await confirmBox("Reiniciar demo", "Se borran todos los cambios del simulador y vuelven los datos de ejemplo. Tus comentarios de la guía se conservan.", "Reiniciar"))) return; await tx("recs","readwrite", s => { s.clear(); }); await tx("meta","readwrite", s => { s.clear(); }); location.reload(); };
+}
+function guiaPrueba(){
+  const notas = JSON.parse(localStorage.getItem("ruidex_demo_notas") || "{}");
+  modal("Guía de prueba", `<p class="small">Marca lo que vayas probando y escribe en cada punto lo que cambiarías. Al final pulsa <b>Copiar mis comentarios</b> y pégalos en WhatsApp para Luis.</p>
+    <p class="small muted">Usuarios: <b>Dra. Adriana Ruiz (demo)</b> clave <code>demo-adriana</code> · <b>Luis (demo)</b> clave <code>demo-luis</code></p>
+    ${GUIA.map(([area, txt], i) => `<div class="apl"><label class="row" style="align-items:flex-start;gap:8px"><input type="checkbox" data-ok="${i}" ${notas[i]?.ok ? "checked" : ""} style="margin-top:4px"><span><b>${i+1}. ${area}.</b> ${txt}</span></label><textarea data-n="${i}" placeholder="Comentario (opcional)" style="margin-top:6px;min-height:44px">${esc(notas[i]?.txt||"")}</textarea></div>`).join("")}
+    <label class="f">Comentario general<textarea data-n="g">${esc(notas.g?.txt||"")}</textarea></label>`,
+  [{label:"Copiar mis comentarios", onClick: async () => { guardarNotas(); const n = JSON.parse(localStorage.getItem("ruidex_demo_notas")||"{}");
+      const txt = "Comentarios del simulador RUIDEX\n\n" + GUIA.map(([a,t],i) => `${i+1}. ${a} ${n[i]?.ok ? "[probado]" : "[sin probar]"}${n[i]?.txt ? "\n   " + n[i].txt : ""}`).join("\n") + (n.g?.txt ? `\n\nGeneral: ${n.g.txt}` : "");
+      try { await navigator.clipboard.writeText(txt); toast("Comentarios copiados"); } catch { modal("Copia este texto", `<textarea style="min-height:300px">${esc(txt)}</textarea>`, [{label:"Cerrar"}]); return false; }
+      return false; }},
+   {label:"Guardar", cls:"pri", onClick: () => { guardarNotas(); toast("Guardado"); }}]);
+  function guardarNotas(){ const n = {}; $$("[data-ok]", $("#dlgBody")).forEach(c => { n[c.dataset.ok] = n[c.dataset.ok] || {}; n[c.dataset.ok].ok = c.checked; }); $$("[data-n]", $("#dlgBody")).forEach(t => { n[t.dataset.n] = n[t.dataset.n] || {}; n[t.dataset.n].txt = t.value.trim(); }); localStorage.setItem("ruidex_demo_notas", JSON.stringify(n)); }
+}
+
+boot().catch(e => { console.error(e); $("#lockCard").innerHTML = `<h2>Error</h2><p>${esc(e.message)}</p>`; });
+</script>
+</body>
+</html>
