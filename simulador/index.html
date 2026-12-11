@@ -171,7 +171,7 @@ header.top{top:38px}
    - Cada usuario tiene su contraseña; la clave de datos se envuelve con la de cada uno.
    ===================================================================== */
 
-const APP_VERSION = "0.5.0-demo";
+const APP_VERSION = "0.5.1-demo";
 const DB_NAME = "ruidex_demo";
 const PBKDF2_ITER = 310000;
 
@@ -345,8 +345,8 @@ async function loadAll(){
     if (kind === "foto") continue;
     try { const o = await decObj(r); if (S[kind]) S[kind][o.id] = o; } catch(e){ console.error("No se pudo leer", r.k, e); }
   }
-  if (S.cfg.main){ await migrateCfg(S.cfg.main); await migrateCfg3(S.cfg.main); }
-  if (!S.cfg.main){ await save("cfg", {id:"main", cfgVer:3, alarmaGeneral:ALARMA_GENERAL, urgencias:URGENCIAS_TXT, clinicaNombre:"RUIDEX", clinicaTel:"", clinicaEmail:"", procs:DEFAULT_PROCS, autolock:10, waConfirm:"Hola {nombre}, te escribimos de RUIDEX para confirmar tu cita el {fecha} a las {hora}. ¿Nos confirmas tu asistencia?", waControl:"Hola {nombre}, te escribimos de RUIDEX. Ya es momento de tu control de {motivo}. ¿Qué día te queda bien para agendarlo?"}); }
+  if (S.cfg.main){ await migrateCfg(S.cfg.main); await migrateCfg3(S.cfg.main); await migrateCfg4(S.cfg.main); }
+  if (!S.cfg.main){ await save("cfg", {id:"main", cfgVer:4, alarmaGeneral:ALARMA_GENERAL, urgencias:URGENCIAS_TXT, clinicaNombre:"IPS RUIDEX - Medicina Estética", clinicaTel:"", clinicaEmail:"", procs:DEFAULT_PROCS, autolock:10, waConfirm:"Hola {nombre}, te escribimos de RUIDEX para confirmar tu cita el {fecha} a las {hora}. ¿Nos confirmas tu asistencia?", waControl:"Hola {nombre}, te escribimos de RUIDEX. Ya es momento de tu control de {motivo}. ¿Qué día te queda bien para agendarlo?"}); }
 }
 
 async function migrateCfg(c){
@@ -360,6 +360,12 @@ async function migrateCfg3(c){
   if ((c.cfgVer||1) >= 3) return;
   for (const p of c.procs||[]){ if (p.riesgos === undefined) p.riesgos = DEFAULT_PROCS.find(x => x.id === p.id)?.riesgos || ""; }
   c.cfgVer = 3; await save("cfg", c);
+}
+
+async function migrateCfg4(c){
+  if ((c.cfgVer||1) >= 4) return;
+  if (!c.clinicaNombre || c.clinicaNombre === "RUIDEX") c.clinicaNombre = "IPS RUIDEX - Medicina Estética";
+  c.cfgVer = 4; await save("cfg", c);
 }
 
 /* ---------- Festivos de Colombia (Ley 51 de 1983 y fiestas religiosas) ---------- */
@@ -912,11 +918,12 @@ function cuidadosLista(a){ return String(a.indicaciones || procById(a.tipo)?.cui
 const MB_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="46" fill="none" stroke="#8a5a44" stroke-width="2"/><circle cx="50" cy="50" r="40.5" fill="none" stroke="#c9ab93" stroke-width=".8"/><text x="50" y="66" text-anchor="middle" font-family="Georgia,Times New Roman,serif" font-size="46" fill="#6e4532">R</text></svg>`;
 function mbLogo(c, alto){ return c.logo ? `<img src="${c.logo}" alt="">` : `<div style="width:${alto};height:${alto}">${MB_SVG}</div>`; }
 function mbPartes(c){
-  const nombre = c.clinicaNombre || "RUIDEX";
+  const nombre = c.clinicaNombre || "IPS RUIDEX - Medicina Estética"; const marca = /ruidex/i.test(nombre) ? "RUIDEX" : nombre;
+  const tag = /ruidex/i.test(nombre) ? "IPS · Medicina estética" : "Medicina estética";
   const ciudad = c.clinicaCiudad ?? "Santa Marta, Colombia";
   const cont = [c.clinicaDir, ciudad, c.clinicaTel ? "Tel. " + c.clinicaTel : "", c.clinicaEmail, c.clinicaIG].filter(Boolean).map(esc);
   const head = `<div style="display:flex;justify-content:space-between;align-items:center">
-      <div class="mb-logo">${mbLogo(c, "15mm")}${c.logo ? "" : `<div><div class="mb-word">${esc(nombre.toUpperCase())}</div><div class="mb-tag">Medicina estética</div></div>`}</div>
+      <div class="mb-logo">${mbLogo(c, "15mm")}${c.logo ? "" : `<div><div class="mb-word">${esc(marca.toUpperCase())}</div><div class="mb-tag">${tag}</div></div>`}</div>
       <div class="mb-cont">${cont.join("<br>")}</div></div><div class="mb-rule"></div><div class="mb-rule2"></div>`;
   const foot = `<div class="mb-rule2"></div>${esc(nombre)}${c.clinicaNit ? " · NIT " + esc(c.clinicaNit) : ""}${cont.length ? " · " + cont.join(" · ") : ""}<br>Información entregada al paciente después de su atención. Ante cualquier duda, comunícate con nosotros.`;
   return {head, foot};
@@ -1027,8 +1034,8 @@ function pdfDeJpegs(imgs, titulo){
 }
 function correoPDF(a){
   const p = S.pac[a.pacId], c = cfg(); const med = a.firmadaPor?.nombre || USER.nombre;
-  const asunto = `${c.clinicaNombre||"RUIDEX"} · Cuidados después de tu procedimiento`;
-  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe enviamos adjunta la hoja con los cuidados e información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}. Por favor léela con calma y consérvala.\n\nSi presentas alguno de los signos de alarma que aparecen en la hoja, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : " con nosotros"}.\n\n${CONFIRMA_TXT}\n\nUn saludo,\n${med}\n${c.clinicaNombre||"RUIDEX"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
+  const asunto = `${c.clinicaNombre||"IPS RUIDEX - Medicina Estética"} · Cuidados después de tu procedimiento`;
+  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe enviamos adjunta la hoja con los cuidados e información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}. Por favor léela con calma y consérvala.\n\nSi presentas alguno de los signos de alarma que aparecen en la hoja, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : " con nosotros"}.\n\n${CONFIRMA_TXT}\n\nUn saludo,\n${med}\n${c.clinicaNombre||"IPS RUIDEX - Medicina Estética"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
   return {asunto, cuerpo};
 }
 function nombrePDF(a){ return `Cuidados ${procName(a.tipo)} - ${pacName(S.pac[a.pacId])} - ${a.fecha.slice(0,10)}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7E]/g, "").replace(/[\\/:*?"<>|]/g, "") + ".pdf"; }
@@ -1058,8 +1065,8 @@ async function enviarPDF(a, btn){
 }
 function correoCuidados(a){
   const p = S.pac[a.pacId], c = cfg();
-  const asunto = `${c.clinicaNombre||"RUIDEX"} · Cuidados e información después de tu procedimiento`;
-  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe compartimos los cuidados y la información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}.\n\nCUIDADOS POSTERIORES\n${cuidadosLista(a).map((x,i) => `${i+1}. ${x.replace(/^\d+\.\s*/,"")}`).join("\n")}${riesgosTexto(a.tipo)}\n\nSIGNOS DE ALARMA\nSi presentas alguno, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : ""}:\n${alarmaLista(a.tipo).map(x => "- " + x).join("\n")}\n\n${c.urgencias||URGENCIAS_TXT}\n${a.ctrlFecha ? `\nTu próximo control: ${fmtDate(a.ctrlFecha)}.\n` : ""}\n${CONFIRMA_TXT}\n\nUn saludo,\n${a.firmadaPor?.nombre || USER.nombre}\n${c.clinicaNombre||"RUIDEX"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
+  const asunto = `${c.clinicaNombre||"IPS RUIDEX - Medicina Estética"} · Cuidados e información después de tu procedimiento`;
+  const cuerpo = `Hola ${(p.nombres||"").split(" ")[0]},\n\nTe compartimos los cuidados y la información de tu procedimiento de ${procName(a.tipo).toLowerCase()} del ${fmtDate(a.fecha.slice(0,10))}.\n\nCUIDADOS POSTERIORES\n${cuidadosLista(a).map((x,i) => `${i+1}. ${x.replace(/^\d+\.\s*/,"")}`).join("\n")}${riesgosTexto(a.tipo)}\n\nSIGNOS DE ALARMA\nSi presentas alguno, comunícate de inmediato${c.clinicaTel ? " al " + c.clinicaTel : ""}:\n${alarmaLista(a.tipo).map(x => "- " + x).join("\n")}\n\n${c.urgencias||URGENCIAS_TXT}\n${a.ctrlFecha ? `\nTu próximo control: ${fmtDate(a.ctrlFecha)}.\n` : ""}\n${CONFIRMA_TXT}\n\nUn saludo,\n${a.firmadaPor?.nombre || USER.nombre}\n${c.clinicaNombre||"IPS RUIDEX - Medicina Estética"}${c.clinicaTel ? "\nTel. " + c.clinicaTel : ""}`;
   return {asunto, cuerpo};
 }
 const enviosDe = atenId => Object.values(S.env).filter(e => e.atenId === atenId).sort((x,y) => y.enviadoEn.localeCompare(x.enviadoEn));
